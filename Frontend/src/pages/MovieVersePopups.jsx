@@ -12,7 +12,12 @@ export default function MovieVersePopups(props) {
       {props.catalogueOpen && <CataloguePopup {...props} />}
       {props.friends.openFriend && <FriendPopup friends={props.friends} />}
       {props.selected && <MoviePopup {...props} />}
-      {props.profile.draft && <ProfilePopup profile={props.profile} />}
+        {props.profile.draft && (
+        <ProfilePopup
+          profile={props.profile}
+          onOpenAdmin={props.onOpenAdmin}
+        />
+      )}
     </>
   )
 }
@@ -65,10 +70,11 @@ function MoviePopup({ selected, feedback, watchlist, reviewsFor, onCloseMovie })
   )
 }
 
-function ProfilePopup({ profile }) {
+function ProfilePopup({ profile, onOpenAdmin }) {
   return (
     <MovieVerseProfileModal
       {...profile.draft}
+      onOpenAdmin={onOpenAdmin}
       signedIn={Boolean(profile.session)}
       onAuthenticate={profile.signIn}
       onName={(value) => profile.change('name', value)}
