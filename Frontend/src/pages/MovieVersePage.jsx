@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react'
 import './MovieVersePage.css'
-import { zones, friends as friendList } from '../data/MovieVerseData'
+import { zones } from '../data/MovieVerseData'
 import { splitMovies } from '../data/MovieVerseWorldLayout'
 import useMovieVerseApi from '../hooks/useMovieVerseApi'
+import usePartyUserReviews from '../hooks/usePartyUserReviews'
+import useSharedMovieThread from '../hooks/useSharedMovieThread'
 import useToast from '../hooks/useToast'
 import useEscapeKey from '../hooks/useEscapeKey'
 import useMovieCatalogue from '../hooks/useMovieCatalogue'
@@ -15,7 +17,9 @@ import useFriends from '../hooks/useFriends'
 import useWorldNavigation from '../hooks/useWorldNavigation'
 import MovieVerseWorld from '../components/MovieVerseWorld'
 import MovieVerseHud from '../components/MovieVerseHud'
+import MovieVerseXpLeaderboard from '../components/MovieVerseXpLeaderboard'
 import MovieVerseFriendsPanel from '../components/MovieVerseFriendsPanel'
+import MovieVerseSharedReview from '../components/MovieVerseSharedReview'
 import MovieVersePlaceStack from '../components/MovieVersePlaceStack'
 import MovieVerseToast from '../components/MovieVerseToast'
 import MovieVersePopups from './MovieVersePopups'
@@ -27,14 +31,18 @@ export default function MovieVersePage() {
   const [toast, notify] = useToast()
   const [selectedId, setSelectedId] = useState(null)
   const [catalogueOpen, setCatalogueOpen] = useState(false)
+  const [leaderboardOpen, setLeaderboardOpen] = useState(false)
+  const [clubMovieId, setClubMovieId] = useState(() =>
+    new URLSearchParams(window.location.search).get('clubMovie') || '',
+  )
   const [adminOpen, setAdminOpen] = useState(false)
 
   const profile = useProfileEditor(notify)
-  const friends = useFriends(notify)
+  const friends = useFriends(notify, Boolean(clubMovieId))
   const catalogue = useMovieCatalogue({ selectedId, notify })
   const filters = useMovieFilters(catalogue.movies)
   const watchlist = useWatchlist(notify)
-  const membership = useCommunityMembership(notify)
+  const membership = useCommunityMembership(notify, friends.accepted.size)
   const api = useMovieVerseApi({
     session: profile.session,
     onExpired: profile.expire,
@@ -42,6 +50,11 @@ export default function MovieVersePage() {
     notify,
   })
   const feedback = useMovieFeedback({ api, refreshMovie: catalogue.refreshMovie })
+  const userReviews = usePartyUserReviews({
+    session: profile.session,
+    active: friends.panelOpen && membership.joined,
+    revision: api.lastPostedReviewId,
+  })
   const world = useWorldNavigation({
     onStudio: profile.open,
     onRoom: friends.openPanel,
@@ -49,17 +62,23 @@ export default function MovieVersePage() {
   })
 
   const { movies } = catalogue
+  const clubMovie = movies.find((movie) => String(movie.id) === clubMovieId)
+  const thread = useSharedMovieThread(
+    friends.panelOpen && membership.joined && clubMovie ? clubMovie.id : null,
+    api.lastPostedReviewId,
+  )
   const selected = movies.find((movie) => movie.id === selectedId)
   const groups = useMemo(() => splitMovies(movies), [movies])
   const stackMovies = (groups[world.zone] || []).filter((m) => filters.visibleIds.has(m.id))
   const watchlistMovies = movies.filter((m) => watchlist.isSaved(m.id))
-  const popupOpen = Boolean(selected || friends.openFriend || profile.draft || catalogueOpen || adminOpen)
+   const popupOpen = Boolean(selected || friends.openFriend || profile.draft || catalogueOpen || leaderboardOpen || adminOpen)
   // paused = no walking while something covers the world
   const paused = popupOpen || world.placeOpen
   const { name, avatar, skin } = profile.profile
 
   // top-most first
   useEscapeKey([
+    [leaderboardOpen, () => setLeaderboardOpen(false)],
     [selectedId !== null, () => setSelectedId(null)],
     [friends.openFriend, friends.closeFriend],
     [profile.draft, profile.close],
@@ -73,6 +92,18 @@ export default function MovieVersePage() {
     else setSelectedId(card.movie.id)
   }
 
+  async function copyReviewLink(movieId) {
+    const url = new URL(window.location.pathname, window.location.origin)
+    url.searchParams.set('clubMovie', movieId)
+    try {
+      await navigator.clipboard.writeText(url.href)
+      notify('Review link copied')
+    } catch {
+      window.history.replaceState(window.history.state, '', url.href)
+      notify('Copy the review link from the address bar')
+    }
+  }
+
   return (
     <div className={'mv-shell' + (paused ? ' covered' : '')}>
       <MovieVerseWorld
@@ -82,8 +113,8 @@ export default function MovieVersePage() {
         name={name}
         avatar={avatar}
         skin={skin}
-        friends={friendList}
-        invited={friends.invited}
+        friends={friends.list}
+        accepted={friends.accepted}
         paused={paused}
         onOpenFriend={friends.showFriend}
       />
@@ -99,10 +130,11 @@ export default function MovieVersePage() {
         activeGenre={filters.activeGenre}
         onGenre={filters.setActiveGenre}
         onCatalogue={() => setCatalogueOpen(true)}
+        onLeaderboard={() => setLeaderboardOpen(true)}
         dataSource={catalogue.dataSource}
         loadError={catalogue.loadError}
         onFriends={friends.togglePanel}
-        friendCount={friendList.length}
+        friendCount={friends.list.length}
         name={name}
         avatar={avatar}
         onProfile={profile.open}
@@ -110,15 +142,36 @@ export default function MovieVersePage() {
 
       {friends.panelOpen && (
         <MovieVerseFriendsPanel
-          friends={friendList}
+          friends={friends.list}
+          onAddFriend={friends.addFriend}
+          onRemoveFriend={friends.removeFriend}
           invited={friends.invited}
+          accepted={friends.accepted}
+          declined={friends.declined}
           joined={membership.joined}
+          playerName={name}
+          userReviews={userReviews}
           onClose={friends.closePanel}
-          onInviteLink={() => notify('Invite link copied (demo)')}
+          onInvite={friends.invite}
+          onRespondToInvite={friends.respondToInvite}
           onOpenFriend={friends.showFriend}
           onToggleRoom={membership.toggleRoom}
-        />
+        >
+          <MovieVerseSharedReview
+            movies={movies}
+            dataSource={catalogue.dataSource}
+            movieId={clubMovieId}
+            onSelectMovie={setClubMovieId}
+            signedIn={Boolean(profile.session)}
+            onSignIn={profile.open}
+            feedback={feedback}
+            thread={thread}
+            onCopyLink={copyReviewLink}
+          />
+        </MovieVerseFriendsPanel>
       )}
+
+      {leaderboardOpen && <MovieVerseXpLeaderboard onClose={() => setLeaderboardOpen(false)} />}
 
       {world.placeOpen && (
         <MovieVersePlaceStack
@@ -140,6 +193,7 @@ export default function MovieVersePage() {
   setAdminOpen(true)
 }}
         catalogueOpen={catalogueOpen}
+        leaderboardOpen={leaderboardOpen}
         onCloseCatalogue={() => setCatalogueOpen(false)}
         catalogue={catalogue}
         filteredMovies={filters.filtered}

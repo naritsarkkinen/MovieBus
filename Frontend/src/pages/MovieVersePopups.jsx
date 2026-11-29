@@ -22,12 +22,10 @@ export default function MovieVersePopups(props) {
   )
 }
 
-
-
-function CataloguePopup({ catalogue, filteredMovies, selected, friends, profile, onSelectMovie, onCloseCatalogue }) {
+function CataloguePopup({ catalogue, filteredMovies, selected, friends, profile, leaderboardOpen, onSelectMovie, onCloseCatalogue }) {
   const apiFailed = catalogue.dataSource === 'error'
   // another popup on top → catalogue keys do nothing
-  const onTop = !selected && !friends.openFriend && !profile.draft
+  const onTop = !selected && !friends.openFriend && !profile.draft && !leaderboardOpen
   return (
     <MovieVerseCatalogue
       movies={filteredMovies}
@@ -43,7 +41,9 @@ function FriendPopup({ friends }) {
   return (
     <MovieVerseFriendModal
       friend={friends.openFriend}
-      invited={friends.isInvited(friends.openFriend)}
+      invited={friends.invited.has(friends.openFriend.name)}
+      accepted={friends.accepted.has(friends.openFriend.name)}
+      declined={friends.declined.has(friends.openFriend.name)}
       onInvite={friends.invite}
       onWave={friends.wave}
       onClose={friends.closeFriend}
