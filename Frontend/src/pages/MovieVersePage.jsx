@@ -23,6 +23,7 @@ import MovieVerseSharedReview from '../components/MovieVerseSharedReview'
 import MovieVersePlaceStack from '../components/MovieVersePlaceStack'
 import MovieVerseToast from '../components/MovieVerseToast'
 import MovieVersePopups from './MovieVersePopups'
+import AdminDashboard from './AdminDashboard'
 
 // world underneath, everything else = overlays on top.
 // State lives in hooks (src/hooks); the page only connects them.
@@ -41,6 +42,7 @@ function MovieVerseSession({ profile, toast, notify }) {
   const [clubMovieId, setClubMovieId] = useState(() =>
     new URLSearchParams(window.location.search).get('clubMovie') || '',
   )
+  const [adminOpen, setAdminOpen] = useState(false)
 
   const friends = useFriends(notify, Boolean(clubMovieId))
   const catalogue = useMovieCatalogue({ selectedId, notify })
@@ -75,7 +77,7 @@ function MovieVerseSession({ profile, toast, notify }) {
   const groups = useMemo(() => splitMovies(movies), [movies])
   const stackMovies = (groups[world.zone] || []).filter((m) => filters.visibleIds.has(m.id))
   const watchlistMovies = movies.filter((m) => watchlist.isSaved(m.id))
-  const popupOpen = Boolean(selected || friends.openFriend || profile.draft || catalogueOpen || leaderboardOpen)
+   const popupOpen = Boolean(selected || friends.openFriend || profile.draft || catalogueOpen || leaderboardOpen || adminOpen)
   // paused = no walking while something covers the world
   const paused = popupOpen || world.placeOpen
   const { name, avatar, skin } = profile.profile
@@ -192,6 +194,10 @@ function MovieVerseSession({ profile, toast, notify }) {
       )}
 
       <MovieVersePopups
+      onOpenAdmin={() => {
+  profile.close()
+  setAdminOpen(true)
+}}
         catalogueOpen={catalogueOpen}
         leaderboardOpen={leaderboardOpen}
         onCloseCatalogue={() => setCatalogueOpen(false)}
@@ -206,7 +212,12 @@ function MovieVerseSession({ profile, toast, notify }) {
         reviewsFor={api.reviewsFor}
         profile={profile}
       />
-
+{adminOpen && (
+  <AdminDashboard
+    open={adminOpen}
+    onClose={() => setAdminOpen(false)}
+  />
+)}
       <MovieVerseToast message={toast} />
     </div>
   )
