@@ -13,6 +13,7 @@ export default function MovieVerseProfileModal({
   onSkin,
   signedIn,
   onAuthenticate,
+  onSignOut,
   onSave,
   pending,
   onClose,
@@ -74,7 +75,9 @@ export default function MovieVerseProfileModal({
           <button className="primary-button save-profile" onClick={onSave} disabled={pending}>
             Save appearance <Sparkles size={15} />
           </button>
-
+          <button type="button" className="account-switch sign-out" onClick={onSignOut} disabled={pending}>
+            Sign out
+          </button>
         </> : <AccountForm pending={pending} onAuthenticate={onAuthenticate} />}
 
         {signedIn && onOpenAdmin && (

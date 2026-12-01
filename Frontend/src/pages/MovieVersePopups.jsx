@@ -77,6 +77,7 @@ function ProfilePopup({ profile, onOpenAdmin }) {
       onOpenAdmin={onOpenAdmin}
       signedIn={Boolean(profile.session)}
       onAuthenticate={profile.signIn}
+      onSignOut={profile.signOut}
       onName={(value) => profile.change('name', value)}
       onAvatar={(value) => profile.change('avatar', value)}
       onSkin={(value) => profile.change('skin', value)}

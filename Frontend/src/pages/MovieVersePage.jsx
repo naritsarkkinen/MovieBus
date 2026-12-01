@@ -29,6 +29,13 @@ import AdminDashboard from './AdminDashboard'
 // State lives in hooks (src/hooks); the page only connects them.
 export default function MovieVersePage() {
   const [toast, notify] = useToast()
+  const [worldVersion, setWorldVersion] = useState(0)
+  const profile = useProfileEditor(notify, () => setWorldVersion((version) => version + 1))
+  // Start a fresh world on sign-out so the next account cannot see local drafts or lists.
+  return <MovieVerseSession key={worldVersion} profile={profile} toast={toast} notify={notify} />
+}
+
+function MovieVerseSession({ profile, toast, notify }) {
   const [selectedId, setSelectedId] = useState(null)
   const [catalogueOpen, setCatalogueOpen] = useState(false)
   const [leaderboardOpen, setLeaderboardOpen] = useState(false)
@@ -37,7 +44,6 @@ export default function MovieVersePage() {
   )
   const [adminOpen, setAdminOpen] = useState(false)
 
-  const profile = useProfileEditor(notify)
   const friends = useFriends(notify, Boolean(clubMovieId))
   const catalogue = useMovieCatalogue({ selectedId, notify })
   const filters = useMovieFilters(catalogue.movies)
