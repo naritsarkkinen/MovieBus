@@ -8,7 +8,9 @@ const authRoutes = require('./routes/authRoutes');
 const userRoutes = require('./routes/userRoutes');
 const movieRoutes = require('./routes/movieRoutes');
 const communityRoutes = require('./routes/communityRoutes');
+const createFavoriteRoutes = require("./routes/favoriteRoutes");
 const { notFound, errorHandler } = require('./middleware/errorMiddleware');
+const { requireAuth } = require('./middleware/authMiddleware');
 
 const app = express();
 const port = process.env.PORT || 4000;
@@ -39,6 +41,10 @@ app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/movies', movieRoutes);
 app.use('/api/communities', communityRoutes);
+app.use(
+  "/api/favorites",
+  createFavoriteRoutes(pool, requireAuth)
+);
 
 app.use(notFound);
 app.use(errorHandler);
