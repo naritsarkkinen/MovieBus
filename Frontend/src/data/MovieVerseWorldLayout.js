@@ -68,7 +68,7 @@ export const maps = {
     places: [
       { id: 'watchlist', x: 480, y: 420, label: 'Watchlist', icon: '♥' },
       { id: 'communities', x: 1320, y: 420, label: 'Communities', icon: '☰' },
-      { id: 'studio', x: 480, y: 920, label: 'Avatar studio', icon: '✦' },
+      { id: 'favorites', x: 480, y: 920, label: 'Favorites', icon: '♥' },
       { id: 'room', x: 1320, y: 920, label: 'Friday Film Club', icon: '◎' },
       {
         id: 'hub',

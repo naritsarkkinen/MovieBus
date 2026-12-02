@@ -6,6 +6,8 @@ export default function MovieVerseMovieModal({
   movie,
   myRating,
   inWatchlist,
+  inFavorites,
+  onToggleFavorite,
   review,
   onReviewChange,
   onRate,
@@ -51,6 +53,13 @@ export default function MovieVerseMovieModal({
             <Heart size={14} fill={inWatchlist ? 'currentColor' : 'none'} />
             {inWatchlist ? 'Saved to watchlist' : 'Save to watchlist'}
           </button>
+          <button
+  className={'watchlist-button' + (inFavorites ? ' saved' : '')}
+  onClick={onToggleFavorite}
+>
+  <Heart size={14} fill={inFavorites ? 'currentColor' : 'none'} />
+  {inFavorites ? 'Remove from favorites' : 'Add to favorites'}
+</button>
           <div className="rate-block">
             <b>YOUR RATING</b>
             <div className="stars">

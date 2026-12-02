@@ -11,6 +11,7 @@ import useMovieCatalogue from '../hooks/useMovieCatalogue'
 import useMovieFilters from '../hooks/useMovieFilters'
 import useMovieFeedback from '../hooks/useMovieFeedback'
 import useWatchlist from '../hooks/useWatchlist'
+import useFavorites from '../hooks/useFavorites'
 import useCommunityMembership from '../hooks/useCommunityMembership'
 import useProfileEditor from '../hooks/useProfileEditor'
 import useFriends from '../hooks/useFriends'
@@ -44,10 +45,16 @@ function MovieVerseSession({ profile, toast, notify }) {
   )
   const [adminOpen, setAdminOpen] = useState(false)
 
-  const friends = useFriends(notify, Boolean(clubMovieId))
+ const friends = useFriends(
+  notify,
+  Boolean(clubMovieId),
+  profile.session,
+  profile.expire
+)
   const catalogue = useMovieCatalogue({ selectedId, notify })
   const filters = useMovieFilters(catalogue.movies)
   const watchlist = useWatchlist(notify)
+  const favorites = useFavorites(profile.session, notify, profile.expire)
   const membership = useCommunityMembership(notify, friends.accepted.size)
   const api = useMovieVerseApi({
     session: profile.session,
@@ -73,10 +80,24 @@ function MovieVerseSession({ profile, toast, notify }) {
     friends.panelOpen && membership.joined && clubMovie ? clubMovie.id : null,
     api.lastPostedReviewId,
   )
-  const selected = movies.find((movie) => movie.id === selectedId)
+  
   const groups = useMemo(() => splitMovies(movies), [movies])
   const stackMovies = (groups[world.zone] || []).filter((m) => filters.visibleIds.has(m.id))
   const watchlistMovies = movies.filter((m) => watchlist.isSaved(m.id))
+  const favoriteMovies = favorites.movies.map((m) => ({
+  id: m.tmdb_id,
+  title: m.title || 'Movie unavailable',
+  year: m.release_year || '',
+  genre: m.genres?.join(', ') || '',
+  rating: m.tmdb_rating ?? 0,
+  poster: m.poster_url,
+  color: 'blue',
+  emoji: '🎬',
+  desc: m.description || '',
+  votes: '',
+}))
+const selected = movies.find((m) => m.id === selectedId)
+  || favoriteMovies.find((m) => m.id === selectedId)
    const popupOpen = Boolean(selected || friends.openFriend || profile.draft || catalogueOpen || leaderboardOpen || adminOpen)
   // paused = no walking while something covers the world
   const paused = popupOpen || world.placeOpen
@@ -144,25 +165,31 @@ function MovieVerseSession({ profile, toast, notify }) {
         name={name}
         avatar={avatar}
         onProfile={profile.open}
+        searchResults={friends.searchResults}
+        onSearchFriend={friends.searchFriends}
       />
 
       {friends.panelOpen && (
-        <MovieVerseFriendsPanel
-          friends={friends.list}
-          onAddFriend={friends.addFriend}
-          onRemoveFriend={friends.removeFriend}
-          invited={friends.invited}
-          accepted={friends.accepted}
-          declined={friends.declined}
-          joined={membership.joined}
-          playerName={name}
-          userReviews={userReviews}
-          onClose={friends.closePanel}
-          onInvite={friends.invite}
-          onRespondToInvite={friends.respondToInvite}
-          onOpenFriend={friends.showFriend}
-          onToggleRoom={membership.toggleRoom}
-        >
+    <MovieVerseFriendsPanel
+  friends={friends.list}
+  onAddFriend={friends.addFriend}
+  onRemoveFriend={friends.removeFriend}
+  friendRequests={friends.friendRequests}
+ searchResults={friends.searchResults}
+onSearchFriend={friends.searchFriends}
+  onRespondRequest={friends.respondRequest}
+  invited={friends.invited}
+  accepted={friends.accepted}
+  declined={friends.declined}
+  joined={membership.joined}
+  playerName={name}
+  userReviews={userReviews}
+  onClose={friends.closePanel}
+  onInvite={friends.invite}
+  onRespondToInvite={friends.respondToInvite}
+  onOpenFriend={friends.showFriend}
+  onToggleRoom={membership.toggleRoom}
+>
           <MovieVerseSharedReview
             movies={movies}
             dataSource={catalogue.dataSource}
@@ -181,6 +208,7 @@ function MovieVerseSession({ profile, toast, notify }) {
 
       {world.placeOpen && (
         <MovieVersePlaceStack
+        favoriteMovies={favoriteMovies}
           zone={world.zone}
           stackMovies={stackMovies}
           watchlistMovies={watchlistMovies}
@@ -209,6 +237,7 @@ function MovieVerseSession({ profile, toast, notify }) {
         onCloseMovie={() => setSelectedId(null)}
         feedback={feedback}
         watchlist={watchlist}
+        favorites={favorites}
         reviewsFor={api.reviewsFor}
         profile={profile}
       />

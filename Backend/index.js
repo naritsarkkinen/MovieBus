@@ -6,6 +6,7 @@ const pool = require('./config/database');
 
 const authRoutes = require('./routes/authRoutes');
 const userRoutes = require('./routes/userRoutes');
+const friendRoutes = require('./routes/friendRoutes')
 const movieRoutes = require('./routes/movieRoutes');
 const communityRoutes = require('./routes/communityRoutes');
 const createFavoriteRoutes = require("./routes/favoriteRoutes");
@@ -41,6 +42,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/movies', movieRoutes);
 app.use('/api/communities', communityRoutes);
+app.use('/api/friends', friendRoutes)
 app.use(
   "/api/favorites",
   createFavoriteRoutes(pool, requireAuth)

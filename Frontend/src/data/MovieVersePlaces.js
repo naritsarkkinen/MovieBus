@@ -1,3 +1,4 @@
+
 import { communityCard, movieCard } from './MovieVerseCards'
 
 const EMPTY_WATCHLIST =
@@ -11,12 +12,15 @@ export const STACK_TITLES = {
   discover: 'Discover dimension',
   community: 'Community dimension',
   watchlist: 'Your watchlist',
+  favorites: 'Your favorites',
   communities: 'Communities',
 }
 
-// cards shown in the cover-flow stack of the place you walked into
-export function placeCards({ zone, stackMovies, watchlistMovies, communities, isMember }) {
+export function placeCards({
+  zone, stackMovies, watchlistMovies, favoriteMovies = [], communities, isMember,
+}) {
   if (zone === 'watchlist') return watchlistMovies.map(movieCard)
+  if (zone === 'favorites') return favoriteMovies.map(movieCard)
   if (zone === 'communities') {
     return communities.map((c) => communityCard(c, isMember(c)))
   }
@@ -25,6 +29,7 @@ export function placeCards({ zone, stackMovies, watchlistMovies, communities, is
 
 export function placeEmptyText(zone, apiFailed) {
   if (zone === 'watchlist') return EMPTY_WATCHLIST
+  if (zone === 'favorites') return 'No favorites yet. Add movies using the heart button.'
   if (zone === 'communities') return 'No communities yet.'
   if (apiFailed) return API_FAILED_TEXT
   return 'No movies here. Try another search or genre.'
