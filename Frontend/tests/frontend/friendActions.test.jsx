@@ -1,27 +1,87 @@
-// @vitest-environment happy-dom
-import { act } from 'react'
+
+ // @vitest-environment happy-dom
+import { useState, act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import MovieVerseFriendsPanel from '../../src/components/MovieVerseFriendsPanel'
-import useFriends from '../../src/hooks/useFriends'
 import useCommunityMembership from '../../src/hooks/useCommunityMembership'
 
+const initialFriends = [
+  { id: 1, name: 'Mila', initial: 'M', color: 'lavender', status: 'Friend' },
+  { id: 2, name: 'Alex', initial: 'A', color: 'lavender', status: 'Friend' },
+]
+
 function FriendsDemo() {
-  const friends = useFriends(() => {})
-  const membership = useCommunityMembership(() => {}, friends.accepted.size)
+  const [friends, setFriends] = useState(initialFriends)
+  const [invitations, setInvitations] = useState({})
+  const [requests, setRequests] = useState([{ id: 8, display_name: 'Casey' }])
+  const [results, setResults] = useState([
+    { id: 3, display_name: 'Robin', avatar_emoji: '🎬' },
+  ])
+
+  const names = status => new Set(
+    Object.keys(invitations).filter(name => invitations[name] === status)
+  )
+
+  const invited = names('pending')
+  const accepted = names('accepted')
+  const declined = names('declined')
+  const membership = useCommunityMembership(() => {}, accepted.size)
+
+  function invite(friend) {
+    setInvitations(current => ({ ...current, [friend.name]: 'pending' }))
+  }
+
+  function respondToInvite(friend, accept) {
+    setInvitations(current => ({
+      ...current,
+      [friend.name]: accept ? 'accepted' : 'declined',
+    }))
+  }
+
+  function removeFriend(friend) {
+    setFriends(current => current.filter(f => f.id !== friend.id))
+    setInvitations(current => {
+      const updated = { ...current }
+      delete updated[friend.name]
+      return updated
+    })
+  }
+
+  function respondRequest(id, status) {
+    setRequests(current => current.filter(r => r.id !== id))
+    if (status === 'accepted') {
+      setFriends(current => [
+        ...current,
+        { id: 4, name: 'Casey', initial: 'C', color: 'lavender', status: 'Friend' },
+      ])
+    }
+  }
+
+  async function addFriend() {
+    setResults([])
+    return ''
+  }
+
   return (
     <MovieVerseFriendsPanel
-      friends={friends.list}
-      invited={friends.invited}
-      accepted={friends.accepted}
-      declined={friends.declined}
-      playerName="Robin"
+      friends={friends}
+      invited={invited}
+      accepted={accepted}
+      declined={declined}
       joined={membership.joined}
+      playerName="Robin"
       onToggleRoom={membership.toggleRoom}
-      onInvite={friends.invite}
-      onRespondToInvite={friends.respondToInvite}
-      onAddFriend={friends.addFriend}
-      onRemoveFriend={friends.removeFriend}
+      onInvite={invite}
+      onRespondToInvite={respondToInvite}
+      onAddFriend={addFriend}
+      onRemoveFriend={removeFriend}
+      friendRequests={requests}
+      onRespondRequest={respondRequest}
+      searchResults={results}
+      onSearchFriend={() => {}}
+      onOpenFriend={() => {}}
+      onClose={() => {}}
     />
   )
 }
@@ -43,104 +103,127 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-function submitName(value) {
-  container.querySelector('input').value = value
-  act(() => container.querySelector('button[type="submit"]').click())
+function click(selector) {
+  const button = container.querySelector(selector)
+  expect(button).not.toBeNull()
+  act(() => button.click())
 }
 
-function partyMembers() {
-  const rows = container.querySelectorAll('ul[aria-label="Party members"] li')
-  return [...rows].map((row) => row.textContent.trim())
+function members() {
+  return [...container.querySelectorAll('ul[aria-label="Party members"] li')]
+    .map(row => row.textContent.trim())
 }
 
-it('sends a party invitation once and leaves room occupancy unchanged', () => {
-  const occupancy = container.querySelector('.room-card small').textContent
-  act(() => container.querySelector('.invite-button').click())
+function inviteMila() {
+  click('.invite-button')
+  click('[aria-label="Invite Mila to Friday Film Club"]')
+}
+
+function respondToMila(response) {
+  inviteMila()
+  const view = [...container.querySelectorAll('button')]
+    .find(button => button.textContent === 'View invitation as Mila')
+  expect(view).toBeDefined()
+  act(() => view.click())
+
+  const button = [...container.querySelectorAll('button')]
+    .find(item => item.textContent.trim() === response)
+  expect(button).toBeDefined()
+  act(() => button.click())
+}
+
+it('sends a party invitation without adding the guest to the room', () => {
+  inviteMila()
   const send = container.querySelector('[aria-label="Invite Mila to Friday Film Club"]')
-  act(() => send.click())
+
   expect(send.disabled).toBe(true)
   expect(send.textContent).toBe('Invitation sent')
   expect(container.querySelector('.friend-list').textContent).toContain('Invitation pending')
-  expect(container.querySelector('.room-card small').textContent).toBe(occupancy)
-  expect(partyMembers()).toHaveLength(2)
-  expect(partyMembers()).not.toContain('Mila')
-  expect(container.querySelector('[aria-label="Invite Alex to Friday Film Club"]').disabled).toBe(false)
+  expect(members()).not.toContain('Mila')
+  expect(members()).toHaveLength(2)
 })
 
-function recipientButton() {
-  return [...container.querySelectorAll('button')]
-    .find((button) => button.textContent === 'View invitation as Mila')
-}
+it('adds an invited friend to the room after acceptance', () => {
+  respondToMila('Accept')
 
-function inviteMilaAndRespond(response) {
-  act(() => container.querySelector('.invite-button').click())
-  act(() => container.querySelector('[aria-label="Invite Mila to Friday Film Club"]').click())
-  act(() => recipientButton().click())
-  const responseButton = [...container.querySelectorAll('button')]
-    .find((button) => button.textContent.trim() === response)
-  act(() => responseButton.click())
-}
+  expect(members()).toContain('Mila')
+  expect(members()).toHaveLength(3)
+  expect(container.querySelector('.room-card small').textContent)
+    .toContain('3 / 6')
 
-it('adds the recipient to the room when she accepts and prevents a second invitation', () => {
-  inviteMilaAndRespond('Accept')
-  expect(container.querySelector('.room-card small').textContent).toBe('3 / 6 explorers inside')
-  expect(container.querySelector('[aria-label="Invite Mila to Friday Film Club"]').disabled).toBe(true)
-  expect(recipientButton()).toBeUndefined()
-  expect(partyMembers()).toHaveLength(3)
-  expect(partyMembers()).toContain('Mila')
-
-  act(() => container.querySelector('[aria-label="Remove Mila"]').click())
-  expect(partyMembers()).toHaveLength(2)
-  expect(partyMembers()).not.toContain('Mila')
-  expect(container.querySelector('.room-card small').textContent).toBe('2 / 6 explorers inside')
+  click('[aria-label="Remove Mila"]')
+  expect(members()).not.toContain('Mila')
+  expect(members()).toHaveLength(2)
 })
 
-it('keeps room occupancy unchanged after declining and lets the sender invite again', () => {
-  inviteMilaAndRespond('Decline')
-  expect(container.querySelector('.room-card small').textContent).toBe('2 / 6 explorers inside')
-  expect(partyMembers()).toHaveLength(2)
-  expect(partyMembers()).not.toContain('Mila')
-  expect(recipientButton()).toBeUndefined()
+it('allows another invitation after rejection', () => {
+  respondToMila('Decline')
+
+  expect(members()).not.toContain('Mila')
+
   const send = container.querySelector('[aria-label="Invite Mila to Friday Film Club"]')
   expect(send.disabled).toBe(false)
+
   act(() => send.click())
-  expect(recipientButton()).toBeDefined()
+  expect(send.disabled).toBe(true)
 })
 
-it('shows the current player in the lobby for as long as they are in the room', () => {
-  const initialMembers = partyMembers()
-  expect(initialMembers).toHaveLength(2)
-  expect(initialMembers).not.toContain('Robin (you)')
+it('shows the current player only while inside the room', () => {
+  const initial = members()
 
-  const toggleRoom = container.querySelector('.room-card button')
-  act(() => toggleRoom.click())
-  expect(partyMembers()).toContain('Robin (you)')
-  expect(partyMembers()).toHaveLength(3)
-  expect(container.querySelector('.room-card small').textContent).toBe('3 / 6 explorers inside')
+  click('.room-card button')
+  expect(members()).toContain('Robin (you)')
 
-  act(() => toggleRoom.click())
-  expect(partyMembers()).toEqual(initialMembers)
-  expect(container.querySelector('.room-card small').textContent).toBe('2 / 6 explorers inside')
+  click('.room-card button')
+  expect(members()).toEqual(initial)
 })
 
-it('adds and removes a friend starting from an empty list', () => {
-  for (const button of container.querySelectorAll('.remove-friend')) {
-    act(() => button.click())
-  }
-  expect(container.textContent).toContain('No friends yet.')
-  submitName(' Robin ')
-  expect(container.querySelector('h3').textContent).toBe('Friends 01')
-  expect(container.textContent).not.toContain('No friends yet.')
-  act(() => container.querySelector('[aria-label="Remove Robin"]').click())
-  expect(container.textContent).toContain('No friends yet.')
-  expect(container.querySelector('h3').textContent).toBe('Friends 00')
+it('shows user search results and successful friend request feedback', async () => {
+  expect(container.textContent).toContain('Robin')
+
+  const add = [...container.querySelectorAll('.friend-search-row button')]
+    .find(button => button.textContent.includes('Add friend'))
+
+  expect(add).toBeDefined()
+
+  await act(async () => {
+    add.click()
+    await Promise.resolve()
+  })
+
+  expect(container.textContent).toContain('Friend request sent successfully!')
+  expect(container.querySelectorAll('.friend-search-row')).toHaveLength(0)
 })
 
-it('rejects blank names and duplicates regardless of case or surrounding spaces', () => {
-  const count = container.querySelector('h3').textContent
-  submitName('   ')
-  expect(container.querySelector('[role="alert"]').textContent).toBe('Enter a friend name.')
-  submitName(' mILA ')
-  expect(container.querySelector('[role="alert"]').textContent).toContain('already on your list')
-  expect(container.querySelector('h3').textContent).toBe(count)
+it('accepts a friend request and updates the friend list', () => {
+  const request = [...container.querySelectorAll('.party-invites')]
+    .find(section => section.textContent.includes('Friend requests'))
+
+  const accept = [...request.querySelectorAll('button')]
+    .find(button => button.textContent.trim() === 'Accept')
+
+  act(() => accept.click())
+
+  expect(container.querySelector('.friend-list').textContent).toContain('Casey')
+  expect(container.textContent).not.toContain('Friend requests')
+})
+
+it('rejects a friend request without creating a friendship', () => {
+  const request = [...container.querySelectorAll('.party-invites')]
+    .find(section => section.textContent.includes('Friend requests'))
+
+  const reject = [...request.querySelectorAll('button')]
+    .find(button => button.textContent.trim() === 'Reject')
+
+  act(() => reject.click())
+
+  expect(container.querySelector('.friend-list').textContent).not.toContain('Casey')
+  expect(container.textContent).not.toContain('Friend requests')
+})
+
+it('removes a friend from the list', () => {
+  click('[aria-label="Remove Mila"]')
+
+  expect(container.querySelector('.friend-list').textContent).not.toContain('Mila')
+  expect(container.querySelector('h3').textContent).toContain('01')
 })

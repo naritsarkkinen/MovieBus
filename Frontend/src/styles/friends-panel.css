@@ -319,3 +319,57 @@
   color: #706a84;
   font-size: 8px;
 }
+.friend-search-results {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.friend-search-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+}
+
+.friend-search-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.friend-search-user span {
+  overflow-wrap: anywhere;
+}
+
+.friend-search-user .friend-avatar,
+.friend-search-row button {
+  flex-shrink: 0;
+}
+.add-friend {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.add-friend input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.friend-search-results {
+  width: 100%;
+}
+.friend-success {
+  padding: 10px 12px;
+  border: 1px solid #65d6a555;
+  border-radius: 8px;
+  background: #19382d;
+  color: #a9f0c9;
+  font-size: 12px;
+}

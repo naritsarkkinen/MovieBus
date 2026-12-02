@@ -1,5 +1,6 @@
 import MovieVersePanel from './MovieVersePanel'
 
+
 // popup for one friend: invite to the friend room or wave
 export default function MovieVerseFriendModal({ friend, invited, accepted, declined, onInvite, onWave, onClose }) {
   let status = friend.status

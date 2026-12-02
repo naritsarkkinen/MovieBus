@@ -3,6 +3,7 @@ import { MoveUpRight, Radio, UserMinus, UserPlus, X } from 'lucide-react'
 import { ROOM_CAPACITY, roomGuests, roomOccupancy } from '../data/MovieVerseData'
 import MovieVersePartyReviews from './MovieVersePartyReviews'
 
+
 function RecipientInvitation({ friend, full, onRespond }) {
   const [expanded, setExpanded] = useState(false)
   return (
@@ -33,6 +34,8 @@ export default function MovieVerseFriendsPanel({
   friends,
   onAddFriend,
   onRemoveFriend,
+  friendRequests = [],
+  onRespondRequest,
   invited,
   accepted,
   declined,
@@ -45,19 +48,16 @@ export default function MovieVerseFriendsPanel({
   onRespondToInvite,
   onOpenFriend,
   onToggleRoom,
+  searchResults = [],
+  onSearchFriend,
 }) {
   const [nameError, setNameError] = useState('')
   const [invitesOpen, setInvitesOpen] = useState(false)
   const occupancy = roomOccupancy(accepted.size, joined)
   const full = occupancy >= ROOM_CAPACITY
+  const [successMessage, setSuccessMessage] = useState('')
 
-  function submitFriend(event) {
-    event.preventDefault()
-    const input = event.currentTarget.elements.friendName
-    const error = onAddFriend(input.value)
-    setNameError(error)
-    if (!error) event.currentTarget.reset()
-  }
+
 
   return (
     <aside id="friends-panel" className="friends-panel">
@@ -97,20 +97,73 @@ export default function MovieVerseFriendsPanel({
           ))}
         </section>
       )}
-      <form className="add-friend" onSubmit={submitFriend}>
-        <label htmlFor="friend-name">Friend name</label>
-        <input
-          id="friend-name"
-          name="friendName"
-          required
-          maxLength={40}
-          aria-invalid={Boolean(nameError)}
-          aria-describedby={nameError ? 'friend-name-error' : undefined}
-          onInput={() => setNameError('')}
-        />
-        <button type="submit">Add friend</button>
-        {nameError && <small id="friend-name-error" role="alert">{nameError}</small>}
-      </form>
+      
+<div className="add-friend">
+  <label htmlFor="friend-name">Find friends</label>
+  <input
+    id="friend-name"
+    placeholder="Search users..."
+    maxLength={40}
+    onChange={(e) => onSearchFriend(e.target.value)}
+  />
+
+  {successMessage && (
+    <div className="friend-success" role="status">
+      ✓ {successMessage}
+    </div>
+  )}
+
+  <div className="friend-search-results">
+    {searchResults.map((user) => (
+      <div className="friend-search-row" key={user.id}>
+        <div className="friend-search-user">
+          <div className="friend-avatar lavender">
+            {user.avatar_emoji || user.display_name[0].toUpperCase()}
+          </div>
+          <span>{user.display_name}</span>
+        </div>
+        <button
+          type="button"
+          onClick={async () => {
+            setNameError('')
+            setSuccessMessage('')
+
+            const error = await onAddFriend(user.id)
+            if (error) {
+              setNameError(error)
+              return
+            }
+
+            setSuccessMessage('Friend request sent successfully!')
+            setTimeout(() => setSuccessMessage(''), 3000)
+          }}
+        >
+          Add friend
+        </button>
+      </div>
+    ))}
+  </div>
+
+  {nameError && <small role="alert">{nameError}</small>}
+</div>
+
+
+      {friendRequests.length > 0 && (
+  <section className="party-invites">
+    <h4>Friend requests</h4>
+    {friendRequests.map((request) => (
+      <div className="friend-row" key={request.id}>
+        <span>{request.display_name}</span>
+        <button onClick={() => onRespondRequest(request.id, 'accepted')}>
+          Accept
+        </button>
+        <button onClick={() => onRespondRequest(request.id, 'rejected')}>
+          Reject
+        </button>
+      </div>
+    ))}
+  </section>
+)}
       <div className="friend-list">
         {friends.length === 0 && <p>No friends yet.</p>}
         {friends.map((f) => (

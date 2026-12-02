@@ -1,5 +1,8 @@
-import { useMemo, useState } from 'react'
-import { friends as demoFriends } from '../data/MovieVerseData'
+import { useEffect, useMemo, useState } from 'react'
+import {
+  searchUsers, fetchFriends, fetchFriendRequests,
+  sendFriendRequest, respondFriendRequest, deleteFriend,
+} from '../api/friends'
 
 function groupInvitations(invitations) {
   const groups = { pending: new Set(), accepted: new Set(), declined: new Set() }
@@ -7,43 +10,110 @@ function groupInvitations(invitations) {
   return groups
 }
 
-// friends side panel, the friend popup and who you invited (demo)
-export default function useFriends(notify, initiallyOpen = false) {
-  const [list, setList] = useState(demoFriends)
+export default function useFriends(notify, initiallyOpen = false, session, onExpired) {
+  const [list, setList] = useState([])
+  const [friendRequests, setFriendRequests] = useState([])
   const [panelOpen, setPanelOpen] = useState(initiallyOpen)
   const [openFriend, setOpenFriend] = useState(null)
+  const [searchResults, setSearchResults] = useState([])
   const [invitations, setInvitations] = useState(() => new Map())
   const { pending: invited, accepted, declined } = useMemo(
     () => groupInvitations(invitations), [invitations],
   )
+  useEffect(() => {
+  if (!session?.token) {
+    setList([])
+    setFriendRequests([])
+    return
+  }
 
-  function addFriend(value) {
-    const name = value.trim()
-    if (!name) return 'Enter a friend name.'
-    const matches = (friend) => friend.name.toLowerCase() === name.toLowerCase()
-    if (list.some(matches)) return 'This friend is already on your list.'
-    const friend = demoFriends.find(matches) ?? {
-      name,
-      initial: Array.from(name)[0].toUpperCase(),
+  let active = true
+
+  Promise.all([
+    fetchFriends(session.token),
+    fetchFriendRequests(session.token),
+  ]).then(([users, requests]) => {
+    if (!active) return
+    setList(users.map(u => ({
+      id: u.id,
+      name: u.display_name,
+      initial: u.display_name[0].toUpperCase(),
       color: 'lavender',
-      status: 'In the lobby',
+      status: 'Friend',
+    })))
+    setFriendRequests(requests.incoming)
+  }).catch(error => {
+    if (active) {
+      if (error.status === 401) onExpired()
+      else notify(error.message)
     }
-    setList((current) => current.some(matches) ? current : [...current, friend])
-    notify(friend.name + ' added to your friends')
-    return ''
+  })
+
+  return () => { active = false }
+}, [session?.token, panelOpen])
+
+
+async function respondRequest(id, status) {
+  try {
+    await respondFriendRequest(id, status, session.token)
+    setFriendRequests(list => list.filter(r => r.id !== id))
+
+    if (status === 'accepted') {
+      const users = await fetchFriends(session.token)
+      setList(users.map(u => ({
+        id: u.id,
+        name: u.display_name,
+        initial: u.display_name[0].toUpperCase(),
+        color: 'lavender',
+        status: 'Friend',
+      })))
+    }
+  } catch (error) {
+    if (error.status === 401) onExpired()
+    else notify(error.message)
+  }
+}
+
+async function searchFriends(name) {
+  if (!session?.token || name.trim().length < 2) {
+    setSearchResults([])
+    return
   }
 
-  function removeFriend(friend) {
-    setList((current) => current.filter((item) => item.name !== friend.name))
-    setInvitations((current) => {
-      if (!current.has(friend.name)) return current
-      const next = new Map(current)
-      next.delete(friend.name)
-      return next
-    })
-    setOpenFriend((current) => current?.name === friend.name ? null : current)
-    notify(friend.name + ' removed from your friends')
+  try {
+    const users = await searchUsers(name.trim(), session.token)
+    setSearchResults(users)
+  } catch (error) {
+    if (error.status === 401) onExpired()
+    else notify(error.message)
   }
+}
+
+async function addFriend(id) {
+  if (!session?.token) return 'Sign in first.'
+
+  try {
+    await sendFriendRequest(id, session.token)
+    setSearchResults([])
+ 
+    return ''
+  } catch (error) {
+    if (error.status === 401) onExpired()
+    return error.message
+  }
+}
+
+async function removeFriend(friend) {
+  try {
+    await deleteFriend(friend.id, session.token)
+    setList(list => list.filter(f => f.id !== friend.id))
+    setOpenFriend(null)
+    notify('Friend removed')
+  } catch (error) {
+    if (error.status === 401) onExpired()
+    else notify(error.message)
+  }
+}
 
   function invite(friend) {
     if (invited.has(friend.name) || accepted.has(friend.name)) return
@@ -72,6 +142,8 @@ export default function useFriends(notify, initiallyOpen = false) {
     list,
     addFriend,
     removeFriend,
+    friendRequests,
+    respondRequest,
     panelOpen,
     openPanel: () => setPanelOpen(true),
     closePanel: () => setPanelOpen(false),
@@ -86,5 +158,7 @@ export default function useFriends(notify, initiallyOpen = false) {
     invite,
     respondToInvite,
     wave,
+    searchResults,
+    searchFriends,  
   }
 }
