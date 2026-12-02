@@ -18,7 +18,7 @@
   }
   .mv-hud .brand span,
   .mv-hud-zones span,
-  .mv-hud .user-chip,
+  .user-chip .profile-name,
   .mv-hud-button,
   .mv-data-badge {
     display: none;

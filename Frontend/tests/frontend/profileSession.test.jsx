@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { afterEach, expect, it, vi } from 'vitest'
 import useProfileEditor from '../../src/hooks/useProfileEditor'
 import MovieVersePopups from '../../src/pages/MovieVersePopups'
+import MovieVerseHud from '../../src/components/MovieVerseHud'
 
 let editor
 let root
@@ -11,7 +12,11 @@ let container
 
 function Profile() {
   editor = useProfileEditor(vi.fn())
-  return <MovieVersePopups profile={editor} friends={{}} />
+  return <>
+    <MovieVerseHud zones={[]} search="" searchResults={[]} name={editor.profile.name}
+      onSignOut={editor.session ? editor.signOut : undefined} />
+    <MovieVersePopups profile={editor} friends={{}} />
+  </>
 }
 
 function reload() {
@@ -55,18 +60,17 @@ it('restores the signed-in account on reload and drops it after expiry', async (
   }
 })
 
-it('signs out through the profile dialog and stays signed out after a reload', async () => {
+it('signs out beside the profile button with the panel closed and stays signed out after a reload', async () => {
   await login()
   reload()
-  act(() => editor.open())
-  const signOut = [...container.querySelectorAll('button')]
-    .find((button) => button.textContent.trim() === 'Sign out')
-  expect(signOut).toBeDefined()
+  expect(container.querySelector('#profile-panel')).toBeNull()
+  const signOut = container.querySelector('.user-chip + button[aria-label="Log out"]')
+  expect(signOut).not.toBeNull()
   act(() => signOut.click())
   expect(editor.session).toBeNull()
   reload()
   expect(editor.profile.name).toBe('Guest')
   act(() => editor.open())
   expect(container.querySelector('h2').textContent).toBe('Sign in')
-  expect(container.textContent).not.toContain('Sign out')
+  expect(container.querySelector('button[aria-label="Log out"]')).toBeNull()
 })

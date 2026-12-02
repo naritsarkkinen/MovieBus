@@ -1,18 +1,5 @@
-/* ---------- 7. Profile popup ---------- */
-.profile-modal {
-  width: min(390px, 100%);
-  background: #151326;
-  border: 1px solid #ffffff22;
-  border-radius: 15px;
-  padding: 30px;
-  position: relative;
-}
-.profile-modal h2 {
+.profile-panel h2 {
   margin: 7px 0 20px;
-}
-.account-form {
-  max-height: calc(100dvh - 100px);
-  overflow-y: auto;
 }
 .account-form fieldset, .account-form label {
   display: grid;
@@ -50,7 +37,7 @@
   margin: 0;
   color: #ffb4c3;
 }
-.profile-modal > label {
+.profile-panel > label {
   display: block;
   margin: 15px 0 8px;
 }
@@ -59,19 +46,27 @@
   align-items: center;
   gap: 12px;
   margin-bottom: 20px;
-  padding: 12px;
-  background: #ffffff08;
-  border-radius: 9px;
+  padding: 4px 36px 16px 0;
+  border-bottom: 1px solid #a78bfa40;
 }
 .avatar-preview .player-avatar {
   width: 52px;
   height: 52px;
   font-size: 29px;
 }
-.avatar-preview span {
-  font-size: 11px;
+.profile-identity {
+  min-width: 0;
+}
+.profile-identity .eyebrow {
+  color: #c4b5fd;
+}
+.profile-identity h2 {
+  margin: 4px 0 0;
+  font-size: 22px;
+  overflow-wrap: anywhere;
 }
 .profile-input {
+  box-sizing: border-box;
   width: 100%;
   background: #090914;
   border: 1px solid #ffffff20;
@@ -84,6 +79,7 @@
 .avatar-options,
 .skin-options {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 .avatar-options button {
@@ -111,8 +107,4 @@
 .save-profile {
   width: 100%;
   margin-top: 25px;
-}
-.profile-modal .sign-out {
-  display: block;
-  margin: 10px auto 0;
 }

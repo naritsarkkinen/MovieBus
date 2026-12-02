@@ -22,7 +22,10 @@ app.use(cors({
   origin(origin, callback) {
     // Allow server-to-server requests and local tools without an Origin header.
     if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
-    return callback(new Error('Origin not allowed by CORS'));
+    const error = new Error('This website address is not allowed by the API. Check CLIENT_ORIGIN on the backend.');
+    error.status = 403;
+    error.publicCode = 'ORIGIN_DENIED';
+    return callback(error);
   }
 }));
     console.log('Allowed origins:', allowedOrigins);
@@ -45,7 +48,14 @@ app.use('/api/communities', communityRoutes);
 app.use(notFound);
 app.use(errorHandler);
 
-app.listen(port, async () => {
+app.listen(port, async (listenError) => {
+  if (listenError) {
+    console.error(listenError.code === 'EADDRINUSE'
+      ? `Port ${port} is already in use. Check whether the MovieBus API is already running.`
+      : `MovieBus API could not start: ${listenError.message}`);
+    process.exitCode = 1;
+    return;
+  }
   console.log(`MovieBus API listening on port ${port}`);
   try {
     await pool.query('SELECT 1');

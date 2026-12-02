@@ -309,6 +309,17 @@
   gap: 8px;
   font-size: 14px;
 }
-.user-chip span {
+.user-chip > span:first-child {
   font-size: 20px;
+}
+.hud-logout {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  color: #c4b5fd;
+}
+.hud-logout:hover,
+.hud-logout:focus-visible {
+  background: #8b5cf62b;
+  border-color: #a78bfa;
 }

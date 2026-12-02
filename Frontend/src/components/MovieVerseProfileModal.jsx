@@ -13,85 +13,74 @@ export default function MovieVerseProfileModal({
   onSkin,
   signedIn,
   onAuthenticate,
-  onSignOut,
   onSave,
   pending,
   onClose,
   onOpenAdmin,
 }) {
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div
-        className="profile-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="mv-profile-heading"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <button className="modal-close" onClick={onClose} aria-label="Close">
-          <X size={18} />
+    <aside id="profile-panel" className="friends-panel profile-panel" aria-labelledby="mv-profile-heading">
+      <button className="modal-close" onClick={onClose} aria-label="Close">
+        <X size={18} />
+      </button>
+      {signedIn ? <>
+        <div className="avatar-preview">
+          <div className={'player-avatar skin-' + skin} aria-hidden="true">{avatar}</div>
+          <div className="profile-identity">
+            <div className="eyebrow">YOUR IDENTITY</div>
+            <h2 id="mv-profile-heading">{name.trim() || 'Explorer'}</h2>
+          </div>
+        </div>
+        <label htmlFor="mv-display-name">DISPLAY NAME</label>
+        <input
+          id="mv-display-name"
+          className="profile-input"
+          value={name}
+          disabled={pending}
+          maxLength={40}
+          onChange={(e) => onName(e.target.value)}
+        />
+        <label>CHOOSE YOUR AVATAR</label>
+        <div className="avatar-options">
+          {avatars.map((a) => (
+            <button
+              key={a}
+              className={avatar === a ? 'chosen' : ''}
+              onClick={() => onAvatar(a)}
+              disabled={pending}
+            >
+              {a}
+            </button>
+          ))}
+        </div>
+        <label>SKIN / GLOW</label>
+        <div className="skin-options">
+          {skins.map((s) => (
+            <button
+              key={s}
+              aria-label={s}
+              className={'skin-dot skin-' + s + (skin === s ? ' chosen' : '')}
+              onClick={() => onSkin(s)}
+              disabled={pending}
+            />
+          ))}
+        </div>
+        <button className="primary-button save-profile" onClick={onSave} disabled={pending}>
+          Save appearance <Sparkles size={15} />
         </button>
-        {signedIn ? <>
-          <div className="eyebrow">YOUR IDENTITY</div>
-          <h2 id="mv-profile-heading">Make it yours.</h2>
-          <div className="avatar-preview">
-            <div className={'player-avatar skin-' + skin}>{avatar}</div>
-            <span>{name}</span>
-          </div>
-          <label htmlFor="mv-display-name">DISPLAY NAME</label>
-          <input
-            id="mv-display-name"
-            className="profile-input"
-            value={name}
-            disabled={pending}
-            maxLength={40}
-            onChange={(e) => onName(e.target.value)}
-          />
-          <label>CHOOSE YOUR AVATAR</label>
-          <div className="avatar-options">
-            {avatars.map((a) => (
-              <button
-                key={a}
-                className={avatar === a ? 'chosen' : ''}
-                onClick={() => onAvatar(a)}
-                disabled={pending}
-              >
-                {a}
-              </button>
-            ))}
-          </div>
-          <label>SKIN / GLOW</label>
-          <div className="skin-options">
-            {skins.map((s) => (
-              <button
-                key={s}
-                aria-label={s}
-                className={'skin-dot skin-' + s + (skin === s ? ' chosen' : '')}
-                onClick={() => onSkin(s)}
-                disabled={pending}
-              />
-            ))}
-          </div>
-          <button className="primary-button save-profile" onClick={onSave} disabled={pending}>
-            Save appearance <Sparkles size={15} />
-          </button>
-          <button type="button" className="account-switch sign-out" onClick={onSignOut} disabled={pending}>
-            Sign out
-          </button>
-        </> : <AccountForm pending={pending} onAuthenticate={onAuthenticate} />}
+      </> : <AccountForm pending={pending} onAuthenticate={onAuthenticate} />}
 
-        {signedIn && onOpenAdmin && (
-          <button
-            type="button"
-            className="primary-button"
-            onClick={onOpenAdmin}
-            style={{ width: '100%', marginTop: 12 }}
-          >
-            <Shield size={16} /> Admin Control Center
-          </button>
-        )}
-      </div>
-    </div>
+      {signedIn && onOpenAdmin && (
+        <button
+          type="button"
+          className="primary-button"
+          onClick={onOpenAdmin}
+          style={{ width: '100%', marginTop: 12 }}
+        >
+          <Shield size={16} /> Admin Control Center
+        </button>
+      )}
+    </aside>
   )
 }
 

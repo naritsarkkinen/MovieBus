@@ -60,7 +60,7 @@ export default function MovieVerseFriendsPanel({
   }
 
   return (
-    <aside className="friends-panel">
+    <aside id="friends-panel" className="friends-panel">
       <div className="friends-head">
         <div>
           <div className="eyebrow">YOUR ORBIT</div>

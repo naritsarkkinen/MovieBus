@@ -98,6 +98,14 @@ function MovieVerseSession({ profile, toast, notify }) {
     else setSelectedId(card.movie.id)
   }
 
+  function closePanelsOnOutsideClick(event) {
+    if (!profile.draft && !friends.panelOpen) return
+    // Panel toggles handle their own click, including switching between panels.
+    if (event.target.closest('#profile-panel, #friends-panel, [aria-controls="profile-panel"], [aria-controls="friends-panel"]')) return
+    if (profile.draft) profile.close()
+    if (friends.panelOpen) friends.closePanel()
+  }
+
   async function copyReviewLink(movieId) {
     const url = new URL(window.location.pathname, window.location.origin)
     url.searchParams.set('clubMovie', movieId)
@@ -111,7 +119,7 @@ function MovieVerseSession({ profile, toast, notify }) {
   }
 
   return (
-    <div className={'mv-shell' + (paused ? ' covered' : '')}>
+    <div className={'mv-shell' + (paused ? ' covered' : '')} onClickCapture={closePanelsOnOutsideClick}>
       <MovieVerseWorld
         mapId={world.mapId}
         zone={world.zone}
@@ -139,14 +147,30 @@ function MovieVerseSession({ profile, toast, notify }) {
         onLeaderboard={() => setLeaderboardOpen(true)}
         dataSource={catalogue.dataSource}
         loadError={catalogue.loadError}
-        onFriends={friends.togglePanel}
+        onFriends={() => {
+          if (profile.pending) return
+          if (profile.draft) {
+            profile.close()
+            friends.openPanel()
+          } else friends.togglePanel()
+        }}
         friendCount={friends.list.length}
+        friendsOpen={friends.panelOpen && !profile.draft}
         name={name}
         avatar={avatar}
-        onProfile={profile.open}
+        profileOpen={Boolean(profile.draft)}
+        onSignOut={profile.session ? profile.signOut : undefined}
+        profilePending={profile.pending}
+        onProfile={() => {
+          if (profile.draft) profile.close()
+          else {
+            friends.closePanel()
+            profile.open()
+          }
+        }}
       />
 
-      {friends.panelOpen && (
+      {friends.panelOpen && !profile.draft && (
         <MovieVerseFriendsPanel
           friends={friends.list}
           onAddFriend={friends.addFriend}

@@ -1,12 +1,14 @@
 const bcrypt = require('bcryptjs');
 const pool = require('../config/database');
 const generateToken = require('../utils/generateToken');
+const authFailure = require('../utils/authFailure');
 
 async function signup(req, res, next) {
+  let stage = 'AUTH_PASSWORD_HASH';
   try {
-    const displayName = String(req.body.display_name || '').trim();
-    const email = String(req.body.email || '').trim().toLowerCase();
-    const password = String(req.body.password || '');
+    const displayName = String(req.body?.display_name || '').trim();
+    const email = String(req.body?.email || '').trim().toLowerCase();
+    const password = String(req.body?.password || '');
 
     if (displayName.length < 2 || displayName.length > 40) {
       return res.status(400).json({ error: 'Display name must be 2–40 characters.' });
@@ -19,6 +21,7 @@ async function signup(req, res, next) {
     }
 
     const passwordHash = await bcrypt.hash(password, 12);
+    stage = 'AUTH_DATABASE_WRITE';
     const result = await pool.query(
       `INSERT INTO users (display_name, email, password_hash)
        VALUES ($1, $2, $3)
@@ -27,6 +30,7 @@ async function signup(req, res, next) {
     );
 
     const user = result.rows[0];
+    stage = 'AUTH_SIGNUP_TOKEN';
     res.status(201).json({
       message: 'Account created successfully.',
       token: generateToken(user),
@@ -36,14 +40,15 @@ async function signup(req, res, next) {
     if (error.code === '23505') {
       return res.status(409).json({ error: 'An account with this email already exists.' });
     }
-    next(error);
+    next(authFailure(stage, error));
   }
 }
 
 async function login(req, res, next) {
+  let stage = 'AUTH_DATABASE_READ';
   try {
-    const email = String(req.body.email || '').trim().toLowerCase();
-    const password = String(req.body.password || '');
+    const email = String(req.body?.email || '').trim().toLowerCase();
+    const password = String(req.body?.password || '');
 
     if (!email || !password) {
       return res.status(400).json({ error: 'Email and password are required.' });
@@ -56,18 +61,20 @@ async function login(req, res, next) {
     );
 
     const user = result.rows[0];
+    stage = 'AUTH_PASSWORD_VERIFY';
     if (!user || !user.password_hash || !(await bcrypt.compare(password, user.password_hash))) {
       return res.status(401).json({ error: 'Invalid email or password.' });
     }
 
     delete user.password_hash;
+    stage = 'AUTH_TOKEN_SIGN';
     res.json({
       message: 'Login successful.',
       token: generateToken(user),
       user
     });
   } catch (error) {
-    next(error);
+    next(authFailure(stage, error));
   }
 }
 
