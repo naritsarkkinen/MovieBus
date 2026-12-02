@@ -95,7 +95,7 @@ async function addFriend(id) {
   try {
     await sendFriendRequest(id, session.token)
     setSearchResults([])
-    notify('Friend request sent')
+ 
     return ''
   } catch (error) {
     if (error.status === 401) onExpired()

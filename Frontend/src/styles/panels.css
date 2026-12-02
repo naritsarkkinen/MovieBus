@@ -74,3 +74,13 @@
   color: #cfc6ea;
   font-size: 13px;
 }
+
+.mv-shell .toast {
+  position: fixed;
+  top: 24px;
+  bottom: auto;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 99999;
+  pointer-events: none;
+}

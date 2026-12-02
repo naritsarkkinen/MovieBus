@@ -365,3 +365,11 @@
 .friend-search-results {
   width: 100%;
 }
+.friend-success {
+  padding: 10px 12px;
+  border: 1px solid #65d6a555;
+  border-radius: 8px;
+  background: #19382d;
+  color: #a9f0c9;
+  font-size: 12px;
+}

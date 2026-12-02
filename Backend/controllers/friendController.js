@@ -88,9 +88,12 @@ exports.respond = wrap(async (req, res) => {
     }
     if (status === 'accepted') {
       const { sender_id, receiver_id } = rows[0]
-      await client.query(
+  await client.query(
   `INSERT INTO friendships (user1_id, user2_id)
-   VALUES (LEAST($1::int, $2::int), GREATEST($1::int, $2::int))
+   VALUES (
+     LEAST($1::integer, $2::integer),
+     GREATEST($1::integer, $2::integer)
+   )
    ON CONFLICT (user1_id, user2_id) DO NOTHING`,
   [sender_id, receiver_id]
 )
@@ -116,8 +119,9 @@ exports.remove = wrap(async (req, res) => {
     return res.status(400).json({ error: 'Invalid user' })
 
   await db.query(
-    `DELETE FROM friendships WHERE
-     user1_id = LEAST($1, $2) AND user2_id = GREATEST($1, $2)`,
+    `DELETE FROM friendships
+     WHERE user1_id = LEAST($1::int, $2::int)
+       AND user2_id = GREATEST($1::int, $2::int)`,
     [req.user.id, id]
   )
   res.sendStatus(204)

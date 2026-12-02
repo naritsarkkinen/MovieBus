@@ -3,6 +3,7 @@ import { MoveUpRight, Radio, UserMinus, UserPlus, X } from 'lucide-react'
 import { ROOM_CAPACITY, roomGuests, roomOccupancy } from '../data/MovieVerseData'
 import MovieVersePartyReviews from './MovieVersePartyReviews'
 
+
 function RecipientInvitation({ friend, full, onRespond }) {
   const [expanded, setExpanded] = useState(false)
   return (
@@ -54,6 +55,7 @@ export default function MovieVerseFriendsPanel({
   const [invitesOpen, setInvitesOpen] = useState(false)
   const occupancy = roomOccupancy(accepted.size, joined)
   const full = occupancy >= ROOM_CAPACITY
+  const [successMessage, setSuccessMessage] = useState('')
 
 
 
@@ -105,32 +107,46 @@ export default function MovieVerseFriendsPanel({
     onChange={(e) => onSearchFriend(e.target.value)}
   />
 
-  
-<div className="friend-search-results">
-  {searchResults.map((user) => (
-    <div className="friend-search-row" key={user.id}>
-      <div className="friend-search-user">
-        <div className="friend-avatar lavender">
-          {user.avatar_emoji || user.display_name[0].toUpperCase()}
-        </div>
-        <span>{user.display_name}</span>
-      </div>
-      <button
-        type="button"
-        onClick={async () => {
-          const error = await onAddFriend(user.id)
-          setNameError(error || '')
-        }}
-      >
-        Add friend
-      </button>
+  {successMessage && (
+    <div className="friend-success" role="status">
+      ✓ {successMessage}
     </div>
-  ))}
-</div>
+  )}
 
+  <div className="friend-search-results">
+    {searchResults.map((user) => (
+      <div className="friend-search-row" key={user.id}>
+        <div className="friend-search-user">
+          <div className="friend-avatar lavender">
+            {user.avatar_emoji || user.display_name[0].toUpperCase()}
+          </div>
+          <span>{user.display_name}</span>
+        </div>
+        <button
+          type="button"
+          onClick={async () => {
+            setNameError('')
+            setSuccessMessage('')
+
+            const error = await onAddFriend(user.id)
+            if (error) {
+              setNameError(error)
+              return
+            }
+
+            setSuccessMessage('Friend request sent successfully!')
+            setTimeout(() => setSuccessMessage(''), 3000)
+          }}
+        >
+          Add friend
+        </button>
+      </div>
+    ))}
+  </div>
 
   {nameError && <small role="alert">{nameError}</small>}
 </div>
+
 
       {friendRequests.length > 0 && (
   <section className="party-invites">
