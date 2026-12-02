@@ -34,7 +34,7 @@
   padding: 35px 30px;
 }
 .modal-content h2,
-.profile-modal h2 {
+.profile-panel h2 {
   font: 600 27px 'Space Grotesk';
   margin: 10px 0;
 }
@@ -78,7 +78,7 @@
 /* small labels above inputs */
 .rate-block > b,
 .review-block label,
-.profile-modal > label {
+.profile-panel > label {
   font: 9px 'DM Mono';
   letter-spacing: 1.2px;
   color: #a9a1bd;

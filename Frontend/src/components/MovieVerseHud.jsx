@@ -1,4 +1,4 @@
-import { Film, LayoutGrid, Trophy, Users } from 'lucide-react'
+import { Film, LayoutGrid, LogOut, Trophy, Users } from 'lucide-react'
 import MovieVerseGenreFilter from './MovieVerseGenreFilter'
 import MovieVerseSearch from './MovieVerseSearch'
 
@@ -17,10 +17,14 @@ export default function MovieVerseHud({
   dataSource,
   loadError,
   onFriends,
+  friendsOpen,
   friendCount,
   name,
   avatar,
   onProfile,
+  profileOpen,
+  onSignOut,
+  profilePending,
 }) {
   return (
     <header className="mv-hud">
@@ -90,15 +94,24 @@ export default function MovieVerseHud({
         <button
           className="icon-button"
           onClick={onFriends}
+          aria-expanded={friendsOpen}
+          aria-controls="friends-panel"
           aria-label="Friends"
         >
           <Users size={18} />
           <span className="tiny-count">{friendCount}</span>
         </button>
-        <button className="user-chip" onClick={onProfile}>
+        <button className="user-chip" onClick={onProfile} aria-label={'Profile: ' + name}
+          aria-expanded={profileOpen} aria-controls="profile-panel">
           <span>{avatar}</span>
-          {name}
+          <span className="profile-name">{name}</span>
         </button>
+        {onSignOut && (
+          <button type="button" className="icon-button hud-logout" onClick={onSignOut}
+            disabled={profilePending} aria-label="Log out" title="Log out">
+            <LogOut size={16} aria-hidden="true" />
+          </button>
+        )}
       </div>
     </header>
   )

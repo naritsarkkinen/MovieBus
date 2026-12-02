@@ -119,6 +119,14 @@ const selected = movies.find((m) => m.id === selectedId)
     else setSelectedId(card.movie.id)
   }
 
+  function closePanelsOnOutsideClick(event) {
+    if (!profile.draft && !friends.panelOpen) return
+    // Panel toggles handle their own click, including switching between panels.
+    if (event.target.closest('#profile-panel, #friends-panel, [aria-controls="profile-panel"], [aria-controls="friends-panel"]')) return
+    if (profile.draft) profile.close()
+    if (friends.panelOpen) friends.closePanel()
+  }
+
   async function copyReviewLink(movieId) {
     const url = new URL(window.location.pathname, window.location.origin)
     url.searchParams.set('clubMovie', movieId)
@@ -132,7 +140,7 @@ const selected = movies.find((m) => m.id === selectedId)
   }
 
   return (
-    <div className={'mv-shell' + (paused ? ' covered' : '')}>
+    <div className={'mv-shell' + (paused ? ' covered' : '')} onClickCapture={closePanelsOnOutsideClick}>
       <MovieVerseWorld
         mapId={world.mapId}
         zone={world.zone}
@@ -160,36 +168,50 @@ const selected = movies.find((m) => m.id === selectedId)
         onLeaderboard={() => setLeaderboardOpen(true)}
         dataSource={catalogue.dataSource}
         loadError={catalogue.loadError}
-        onFriends={friends.togglePanel}
+        onFriends={() => {
+          if (profile.pending) return
+          if (profile.draft) {
+            profile.close()
+            friends.openPanel()
+          } else friends.togglePanel()
+        }}
         friendCount={friends.list.length}
+        friendsOpen={friends.panelOpen && !profile.draft}
         name={name}
         avatar={avatar}
-        onProfile={profile.open}
-        searchResults={friends.searchResults}
-        onSearchFriend={friends.searchFriends}
+        profileOpen={Boolean(profile.draft)}
+        onSignOut={profile.session ? profile.signOut : undefined}
+        profilePending={profile.pending}
+        onProfile={() => {
+          if (profile.draft) profile.close()
+          else {
+            friends.closePanel()
+            profile.open()
+          }
+        }}
       />
 
-      {friends.panelOpen && (
-    <MovieVerseFriendsPanel
-  friends={friends.list}
-  onAddFriend={friends.addFriend}
-  onRemoveFriend={friends.removeFriend}
-  friendRequests={friends.friendRequests}
- searchResults={friends.searchResults}
-onSearchFriend={friends.searchFriends}
-  onRespondRequest={friends.respondRequest}
-  invited={friends.invited}
-  accepted={friends.accepted}
-  declined={friends.declined}
-  joined={membership.joined}
-  playerName={name}
-  userReviews={userReviews}
-  onClose={friends.closePanel}
-  onInvite={friends.invite}
-  onRespondToInvite={friends.respondToInvite}
-  onOpenFriend={friends.showFriend}
-  onToggleRoom={membership.toggleRoom}
->
+      {friends.panelOpen && !profile.draft && (
+        <MovieVerseFriendsPanel
+          friends={friends.list}
+          onAddFriend={friends.addFriend}
+          onRemoveFriend={friends.removeFriend}
+          friendRequests={friends.friendRequests}
+          searchResults={friends.searchResults}
+          onSearchFriend={friends.searchFriends}
+          onRespondRequest={friends.respondRequest}
+          invited={friends.invited}
+          accepted={friends.accepted}
+          declined={friends.declined}
+          joined={membership.joined}
+          playerName={name}
+          userReviews={userReviews}
+          onClose={friends.closePanel}
+          onInvite={friends.invite}
+          onRespondToInvite={friends.respondToInvite}
+          onOpenFriend={friends.showFriend}
+          onToggleRoom={membership.toggleRoom}
+        >
           <MovieVerseSharedReview
             movies={movies}
             dataSource={catalogue.dataSource}

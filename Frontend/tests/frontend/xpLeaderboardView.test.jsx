@@ -36,9 +36,10 @@ async function openLeaderboard() {
   return container.querySelector('dialog[open]')
 }
 
-it('opens demo scores from the HUD and returns to the friends panel with Escape', async () => {
+it('dismisses the friends panel when opening demo scores and returns focus to the HUD with Escape', async () => {
   await act(async () => root.render(<MovieVersePage />))
   act(() => container.querySelector('[aria-label="Friends"]').click())
+  expect(container.querySelector('#friends-panel')).toBeTruthy()
   const dialog = await openLeaderboard()
   expect(dialog.querySelector('h2').textContent).toBe('XP leaderboard')
   expect(dialog.textContent).toContain('Demo scores')
@@ -49,7 +50,7 @@ it('opens demo scores from the HUD and returns to the friends panel with Escape'
   expect(document.activeElement).toBe(close)
   act(() => close.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })))
   expect(container.querySelector('dialog')).toBeNull()
-  expect(container.querySelector('.friends-panel')).toBeTruthy()
+  expect(container.querySelector('#friends-panel')).toBeNull()
   expect(document.activeElement.getAttribute('aria-label')).toBe('XP leaderboard')
 })
 
