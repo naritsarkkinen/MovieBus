@@ -1,0 +1,65 @@
+
+name: Deploy MovieBus Backend to Azure
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'Backend/**'
+      - '.github/workflows/main_moviebus-api.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24.x'
+
+      - name: Install backend dependencies
+        working-directory: Backend
+        run: npm ci --omit=dev
+
+      - name: Upload backend artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: node-app
+          path: Backend/
+          if-no-files-found: error
+
+  deploy:
+    runs-on: ubuntu-latest
+    needs: build
+    permissions:
+      id-token: write
+      contents: read
+
+    steps:
+      - name: Download backend artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: node-app
+          path: .
+
+      - name: Login to Azure
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_A229F63ABC424526960F3D73C68B067C }}
+          tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_06A7603C09E04C6A80D869981E3D2702 }}
+          subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_25DF09EAADF144659BF1AF767CB8C313 }}
+
+      - name: Deploy backend to Azure App Service
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: moviebus-api
+          slot-name: Production
+          package: .

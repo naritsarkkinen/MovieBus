@@ -1,5 +1,12 @@
+<<<<<<< HEAD
 
 node_modules/
 .env
 .env.*
 !.env.example
+=======
+node_modules
+dist
+.vite
+.env
+>>>>>>> erian-friends-merge

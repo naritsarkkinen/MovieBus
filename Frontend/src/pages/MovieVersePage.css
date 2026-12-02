@@ -1,0 +1,18 @@
+/*
+  MovieVerse page styles, one file per part of the page (src/styles).
+  The order matters: later files win when two rules clash,
+  so responsive.css (small screens) must stay last.
+*/
+@import '../styles/hud.css';
+@import '../styles/world.css';
+@import '../styles/portals.css';
+@import '../styles/world-objects.css';
+@import '../styles/posters.css';
+@import '../styles/friends-panel.css';
+@import '../styles/panels.css';
+@import '../styles/card-stack.css';
+@import '../styles/catalogue.css';
+@import '../styles/movie-modal.css';
+@import '../styles/profile-modal.css';
+@import '../styles/buttons.css';
+@import '../styles/responsive.css';
