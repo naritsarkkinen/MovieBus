@@ -1,0 +1,24 @@
+const BASE_URL = 'https://api.themoviedb.org/3';
+
+async function request(path, params = {}) {
+  const url = new URL(BASE_URL + path);
+  url.search = new URLSearchParams(params);
+  const response = await fetch(url, {
+    headers: { Authorization: `Bearer ${process.env.TMDB_READ_TOKEN}`, accept: 'application/json' },
+    signal: AbortSignal.timeout(4500)
+  });
+  if (!response.ok) {
+    const missing = response.status === 404;
+    throw Object.assign(new Error(missing ? 'Movie not found.' : 'TMDB request failed.'), {
+      status: missing ? 404 : 502
+    });
+  }
+  return response.json();
+}
+
+const searchMovies = query => request('/search/movie', { query });
+const getTrendingMovies = () => request('/trending/movie/week');
+const getMovieDetails = id => request('/movie/' + encodeURIComponent(id));
+const getMovieGenres = () => request('/genre/movie/list');
+
+module.exports = { searchMovies, getTrendingMovies, getMovieDetails, getMovieGenres };

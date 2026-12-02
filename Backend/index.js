@@ -18,12 +18,15 @@ const allowedOrigins = (process.env.CLIENT_ORIGIN || 'http://localhost:5173')
   .map(origin => origin.trim());
 
 app.use(cors({
+  
   origin(origin, callback) {
     // Allow server-to-server requests and local tools without an Origin header.
     if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
     return callback(new Error('Origin not allowed by CORS'));
   }
 }));
+    console.log('Allowed origins:', allowedOrigins);
+
 app.use(express.json({ limit: '1mb' }));
 
 app.get('/api/health', async (_req, res, next) => {
@@ -39,7 +42,6 @@ app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/movies', movieRoutes);
 app.use('/api/communities', communityRoutes);
-
 app.use(notFound);
 app.use(errorHandler);
 
