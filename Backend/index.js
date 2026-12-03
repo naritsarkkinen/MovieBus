@@ -10,6 +10,7 @@ const userRoutes = require('./routes/userRoutes');
 const friendRoutes = require('./routes/friendRoutes');
 const movieRoutes = require('./routes/movieRoutes');
 const communityRoutes = require('./routes/communityRoutes');
+const clubRoutes = require('./routes/clubRoutes');
 const createFavoriteRoutes = require('./routes/favoriteRoutes');
 const { notFound, errorHandler } = require('./middleware/errorMiddleware');
 const { requireAuth } = require('./middleware/authMiddleware');
@@ -54,6 +55,7 @@ app.use('/api/movies', movieRoutes);
 app.use('/api/communities', communityRoutes);
 app.use('/api/friends', friendRoutes);
 app.use('/api/favorites', createFavoriteRoutes(pool, requireAuth));
+app.use('/api/clubs', clubRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

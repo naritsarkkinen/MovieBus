@@ -323,3 +323,13 @@
   background: #8b5cf62b;
   border-color: #a78bfa;
 }
+.mv-bottom-profile {
+  position: fixed;
+  bottom: 24px;
+  left: 24px;
+  z-index: 15;
+}
+
+.create-club-button {
+  white-space: nowrap;
+}

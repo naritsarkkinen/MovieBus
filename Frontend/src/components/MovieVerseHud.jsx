@@ -1,4 +1,4 @@
-import { Film, LayoutGrid, LogOut, Trophy, Users } from 'lucide-react'
+import { Film, LayoutGrid, LogOut, Plus, Trophy, Users } from 'lucide-react'
 import MovieVerseGenreFilter from './MovieVerseGenreFilter'
 import MovieVerseSearch from './MovieVerseSearch'
 
@@ -22,6 +22,7 @@ export default function MovieVerseHud({
   name,
   avatar,
   onProfile,
+  onCreateClub,
   profileOpen,
   onSignOut,
   profilePending,
@@ -101,10 +102,14 @@ export default function MovieVerseHud({
           <Users size={18} />
           <span className="tiny-count">{friendCount}</span>
         </button>
-        <button className="user-chip" onClick={onProfile} aria-label={'Profile: ' + name}
-          aria-expanded={profileOpen} aria-controls="profile-panel">
-          <span>{avatar}</span>
-          <span className="profile-name">{name}</span>
+        <button
+          type="button"
+          className="mv-hud-button create-club-button"
+          onClick={onCreateClub}
+          aria-haspopup="dialog"
+        >
+          <Plus size={16} />
+          Create Club
         </button>
         {onSignOut && (
           <button type="button" className="icon-button hud-logout" onClick={onSignOut}
@@ -113,6 +118,18 @@ export default function MovieVerseHud({
           </button>
         )}
       </div>
+
+      <button
+        type="button"
+        className="user-chip mv-bottom-profile"
+        onClick={onProfile}
+        aria-label={'Profile: ' + name}
+        aria-expanded={profileOpen}
+        aria-controls="profile-panel"
+      >
+        <span>{avatar}</span>
+        <span className="profile-name">{name}</span>
+      </button>
     </header>
   )
 }
