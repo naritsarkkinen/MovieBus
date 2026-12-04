@@ -115,7 +115,6 @@
   box-sizing: border-box;
   width: 198px;
   padding: 8px 12px;
-  anchor-name: --player-xp;
   border: 1px solid #aa91ec70;
   border-radius: 12px;
   background: linear-gradient(125deg, #332650, #171327);
@@ -150,7 +149,7 @@
 }
 .xp-identity { flex: 1; min-width: 0; gap: 6px; padding: 3px; font: inherit; }
 .map-xp-profile .xp-identity { justify-content: flex-start; }
-.xp-logout { width: 24px; height: 24px; }
+.xp-logout { flex: 0 0 24px; height: 24px; margin-left: auto; }
 .map-xp-profile button:hover, .map-xp-profile button:focus-visible { background: #ffffff19; }
 .walk-info { position: relative; pointer-events: auto; }
 .walk-info .walk-info-toggle {

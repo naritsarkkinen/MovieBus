@@ -41,6 +41,7 @@ export default function MovieVersePage() {
 }
 
 function MovieVerseSession({ profile, toast, notify }) {
+  const [profileSlot, setProfileSlot] = useState(null)
   const [selectedId, setSelectedId] = useState(null)
   const [catalogueOpen, setCatalogueOpen] = useState(false)
   const [leaderboardOpen, setLeaderboardOpen] = useState(false)
@@ -234,7 +235,8 @@ function MovieVerseSession({ profile, toast, notify }) {
         paused={paused}
         onOpenFriend={friends.showFriend}
       />
-      <div className="walk-player-info mv-bottom-profile">
+      <div className={'walk-player-info mv-bottom-profile' + (profile.draft ? ' profile-open' : '')}>
+        <div className="profile-slot" ref={setProfileSlot} />
         <MovieVerseXpPanel session={profile.session} avatar={avatar} revision={api.xpRevision}
           onProfile={toggleProfile} profileOpen={Boolean(profile.draft)}
           onSignOut={profile.signOut} pending={profile.pending} />
@@ -321,6 +323,7 @@ function MovieVerseSession({ profile, toast, notify }) {
       )}
 
       <MovieVersePopups
+        profileSlot={profileSlot}
         onOpenAdmin={() => {
           profile.close()
           setAdminOpen(true)
