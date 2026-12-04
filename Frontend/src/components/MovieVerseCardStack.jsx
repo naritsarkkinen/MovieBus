@@ -17,6 +17,10 @@ export default function MovieVerseCardStack({
   active,
   onOpen,
   onClose,
+  headerAction,
+  renderActions,
+  onDismissCard,
+  hint,
 }) {
   const [index, setIndex] = useState(0)
   const current = clampIndex(index, cards.length)
@@ -35,6 +39,9 @@ export default function MovieVerseCardStack({
       const onCard = key === 'enter' && e.target.closest?.('.card-stack button')
       if (key in STEP_KEYS) {
         go(STEP_KEYS[key])
+      } else if (key === 'backspace' && onDismissCard && cards[current]) {
+        e.preventDefault()
+        onDismissCard(cards[current])
       } else if (OPEN_KEYS.includes(key) && !onCard && cards[current]) {
         e.preventDefault()
         onOpen(cards[current])
@@ -83,7 +90,8 @@ export default function MovieVerseCardStack({
         <span>
           {cards.length === 0 ? 0 : current + 1} / {cards.length}
         </span>
-        <button className="modal-close" onClick={onClose} aria-label="Close">
+        {headerAction}
+        <button className="modal-close" onClick={onClose} disabled={!onClose} aria-label="Close">
           <X size={18} />
         </button>
       </div>
@@ -109,15 +117,17 @@ export default function MovieVerseCardStack({
                 <span className="poster-emoji">{card.emoji}</span>
               </div>
               <b>{card.title}</b>
-              <small>{card.sub}</small>
+              {card.sub && <small>{card.sub}</small>}
+              {card.description && <span className="stack-card-description">{card.description}</span>}
             </button>
           )
         })}
       </div>
 
-      <p className="card-stack-hint">
-        ← → · scroll · swipe to browse · E / F / Enter or click to open
-      </p>
+      {cards[current] && renderActions?.(cards[current])}
+      {hint !== '' && <p className="card-stack-hint">
+        {hint ?? '← → · scroll · swipe to browse · E / F / Enter or click to open'}
+      </p>}
     </div>
   )
 }

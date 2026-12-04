@@ -18,10 +18,12 @@
   }
   .mv-hud .brand span,
   .mv-hud-zones span,
-  .user-chip .profile-name,
-  .mv-hud-button,
+  .mv-hud-button:not(.create-club-button),
   .mv-data-badge {
     display: none;
+  }
+  .mv-hud-right {
+    flex-wrap: wrap;
   }
   .mv-hud-zones button {
     padding: 8px 10px;

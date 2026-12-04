@@ -313,3 +313,6 @@
 .user-chip > span:first-child {
   font-size: 20px;
 }
+.create-club-button {
+  white-space: nowrap;
+}

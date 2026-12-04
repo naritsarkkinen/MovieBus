@@ -38,7 +38,7 @@ export function MovementHelp() {
         aria-expanded={open} onClick={() => setOpen(value => !value)}>
         <Info size={17} aria-hidden="true" />
       </button>
-      <div className="walk-help" id="movement-help" hidden={!open}>
+      {open && <div className="walk-help" id="movement-help">
         <b>MOVE AROUND</b>
         <span>
           <kbd>W</kbd>
@@ -50,12 +50,13 @@ export function MovementHelp() {
           <kbd>E</kbd> / <kbd>F</kbd> / <kbd>Enter</kbd> use · or click
         </span>
         <span>or click the floor to walk there</span>
-      </div>
+      </div>}
     </div>
   )
 }
 
-export default function MovieVerseControls({ onPress, onRelease }) {
+export default function MovieVerseControls({ onPress, onRelease, hidden = false }) {
+  if (hidden) return null
   return (
     <div className="walk-pad-controls">
       {ARROWS.map(([direction, icon]) => (

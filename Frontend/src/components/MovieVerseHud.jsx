@@ -1,4 +1,4 @@
-import { Film, LayoutGrid, Trophy, Users } from 'lucide-react'
+import { Film, LayoutGrid, Plus, Trophy, Users } from 'lucide-react'
 import MovieVerseGenreFilter from './MovieVerseGenreFilter'
 import MovieVerseSearch from './MovieVerseSearch'
 
@@ -19,6 +19,7 @@ export default function MovieVerseHud({
   onFriends,
   friendsOpen,
   friendCount,
+  onCreateClub,
 }) {
   return (
     <header className="mv-hud">
@@ -95,7 +96,17 @@ export default function MovieVerseHud({
           <Users size={18} />
           <span className="tiny-count">{friendCount}</span>
         </button>
+        <button
+          type="button"
+          className="mv-hud-button create-club-button"
+          onClick={onCreateClub}
+          aria-haspopup="dialog"
+        >
+          <Plus size={16} />
+          Create Club
+        </button>
       </div>
+
     </header>
   )
 }

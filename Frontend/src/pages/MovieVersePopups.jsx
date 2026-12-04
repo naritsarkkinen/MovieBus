@@ -51,7 +51,7 @@ function FriendPopup({ friends }) {
   )
 }
 
-function MoviePopup({ selected, feedback, watchlist, favorites, reviewsFor, profile, onCloseMovie }) {
+function MoviePopup({ selected, feedback, watchlist, favorites, reviewsFor, profile, onCloseMovie, onShareMovie }) {
   return (
     <MovieVerseMovieModal
       movie={selected}
@@ -70,6 +70,7 @@ function MoviePopup({ selected, feedback, watchlist, favorites, reviewsFor, prof
       ratingPending={feedback.ratingPending}
       reviewPending={feedback.reviewPending}
       reviews={reviewsFor(selected.id)}
+      onShareMovie={onShareMovie}
       onClose={onCloseMovie}
     />
   )

@@ -62,7 +62,7 @@ it('restores the signed-in account on reload and drops it after expiry', async (
   }
 })
 
-it('signs out beside the profile button with the panel closed and stays signed out after a reload', async () => {
+it('signs out from the HUD with the panel closed and stays signed out after a reload', async () => {
   await login()
   reload()
   expect(container.querySelector('#profile-panel')).toBeNull()
