@@ -5,6 +5,38 @@ import { expect, it, vi } from 'vitest'
 import MovieVerseClubMovies from '../../src/components/MovieVerseClubMovies'
 import MovieVerseClubs from '../../src/components/MovieVerseClubs'
 
+it('pages through Community reviews and opens a movie from the last page', async () => {
+  const movies = Array.from({ length: 5 }, (_, index) => ({ id: index + 1, title: 'Movie ' + (index + 1) }))
+  const reviews = movies.map(({ id }) => ({ id, movie_id: id, display_name: 'Friend', body: 'Review ' + id }))
+  vi.stubGlobal('fetch', vi.fn(async () => Response.json(reviews)))
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  const container = document.createElement('div')
+  const root = createRoot(container)
+  const onMovie = vi.fn()
+
+  try {
+    await act(async () => root.render(<MovieVerseClubs
+      mode="feed" token="token" movies={movies} onMovie={onMovie} onError={vi.fn()}
+    />))
+    const previous = container.querySelector('[aria-label="Previous page"]')
+    const next = container.querySelector('[aria-label="Next page"]')
+    expect(previous.getAttribute('aria-disabled')).toBe('true')
+    expect(container.querySelectorAll('.community-review-row')).toHaveLength(4)
+    act(() => next.click())
+    expect(container.querySelector('.community-pagination [role="status"]').textContent).toContain('Page 2 of 2')
+    expect(next.getAttribute('aria-disabled')).toBe('true')
+    act(() => next.click())
+    expect(container.querySelectorAll('.community-review-row')).toHaveLength(1)
+    await act(async () => container.querySelector('.community-review-movie').click())
+    expect(onMovie).toHaveBeenCalledExactlyOnceWith(movies[4])
+    act(() => previous.click())
+    expect(container.querySelector('.community-review-movie').textContent).toBe('Movie 1')
+  } finally {
+    act(() => root.unmount())
+    vi.unstubAllGlobals()
+  }
+})
+
 it('browses shared movies with the Trending stack and opens the selected movie directly', () => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   const container = document.createElement('div')

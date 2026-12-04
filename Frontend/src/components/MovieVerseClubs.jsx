@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Check, Film, Mail, Send, Star, X } from 'lucide-react'
+import { Check, ChevronLeft, ChevronRight, Film, Mail, Send, Star, X } from 'lucide-react'
 import {
   getClub, getClubFeed, getInvitations, joinClub,
   listClubs, myClubs, respondToInvitation, shareMovie,
@@ -77,7 +77,8 @@ export default function MovieVerseClubs({ mode, clubId, movie, movies, token, on
     <div className="club-modal-backdrop" onMouseDown={(event) => {
       if (event.target === event.currentTarget && !busy) onClose()
     }}>
-      <section className="club-modal club-page" role="dialog" aria-modal="true" aria-label={data?.name || title}>
+      <section className={mode === 'feed' ? 'club-modal club-page community-feed' : 'club-modal club-page'}
+        role="dialog" aria-modal="true" aria-label={data?.name || title}>
         <header className="club-page-header">
           <h2>{data?.name || title}</h2>
           <button type="button" disabled={busy} onClick={onClose}>Close</button>
@@ -198,40 +199,72 @@ function clubCard(club) {
   }
 }
 
+const REVIEWS_PER_PAGE = 4
+
 function ClubFeed({ data: reviews, movieFor, busy, openMovie }) {
+  const [selectedPage, setSelectedPage] = useState(1)
+  const pageCount = Math.ceil(reviews.length / REVIEWS_PER_PAGE)
+  const page = Math.min(selectedPage, pageCount)
+  const start = (page - 1) * REVIEWS_PER_PAGE
+  const end = Math.min(start + REVIEWS_PER_PAGE, reviews.length)
+
   if (!reviews.length) return <p>No reviews from you, your friends, or your clubs yet.</p>
   return (
-    <ul className="community-reviews">
-      {reviews.map((review) => {
-        const movie = movieFor(review.movie_id)
-        const title = movie?.title || 'Movie #' + review.movie_id
-        return (
-          <li className="community-review-row" key={`${review.club_id ?? 'personal'}-${review.id}`}>
-            <div className="community-review-poster" aria-hidden="true">
-              <Film size={16} />
-              <MoviePosterImage src={movie?.poster} title={title} />
-            </div>
-            <div>
-              <header>
-                <strong>{review.display_name}</strong>
-                {review.club_name && <span>{review.club_name}</span>}
-              </header>
-              <button type="button" className="community-review-movie" disabled={busy}
-                onClick={() => openMovie(review.movie_id)}>{title}</button>
-              <p>{review.body}</p>
-              {review.score != null && (
-                <div className="community-review-rating" aria-label={`Rating ${review.score} out of 5`}>
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <Star key={star} size={13} fill={star <= review.score ? 'currentColor' : 'none'} aria-hidden="true" />
-                  ))}
-                  <span aria-hidden="true">{review.score}/5</span>
-                </div>
-              )}
-            </div>
-          </li>
-        )
-      })}
-    </ul>
+    <>
+      <ul className="community-reviews" key={page} aria-label="Community reviews">
+        {reviews.slice(start, end).map((review) => (
+          <CommunityReview key={`${review.club_id ?? 'personal'}-${review.id}`}
+            review={review} movie={movieFor(review.movie_id)} busy={busy} openMovie={openMovie} />
+        ))}
+      </ul>
+      {pageCount > 1 && (
+        <nav className="community-pagination" aria-label="Review pages">
+          <button type="button" aria-label="Previous page" aria-disabled={page === 1}
+            onClick={() => page > 1 && setSelectedPage(page - 1)}>
+            <ChevronLeft size={18} aria-hidden="true" />
+          </button>
+          <p role="status" aria-atomic="true">
+            <strong>Page {page} of {pageCount}</strong>
+            <span>Reviews {start + 1}–{end} of {reviews.length}</span>
+          </p>
+          <button type="button" aria-label="Next page" aria-disabled={page === pageCount}
+            onClick={() => page < pageCount && setSelectedPage(page + 1)}>
+            <ChevronRight size={18} aria-hidden="true" />
+          </button>
+        </nav>
+      )}
+    </>
+  )
+}
+
+function CommunityReview({ review, movie, busy, openMovie }) {
+  const { movie_id, display_name, club_name, body, score = null } = review
+  const title = movie?.title || 'Movie #' + movie_id
+
+  return (
+    <li className="community-review-row">
+      <div className="community-review-poster" aria-hidden="true">
+        <Film size={16} />
+        <MoviePosterImage src={movie?.poster} title={title} />
+      </div>
+      <div>
+        <header>
+          <strong>{display_name}</strong>
+          {club_name && <span>{club_name}</span>}
+        </header>
+        <button type="button" className="community-review-movie" disabled={busy}
+          onClick={() => openMovie(movie_id)}>{title}</button>
+        <p>{body}</p>
+        {score !== null && (
+          <div className="community-review-rating" aria-label={`Rating ${score} out of 5`}>
+            {[1, 2, 3, 4, 5].map((star) => (
+              <Star key={star} size={13} fill={star <= score ? 'currentColor' : 'none'} aria-hidden="true" />
+            ))}
+            <span aria-hidden="true">{score}/5</span>
+          </div>
+        )}
+      </div>
+    </li>
   )
 }
 

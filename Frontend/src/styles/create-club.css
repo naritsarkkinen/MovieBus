@@ -135,13 +135,82 @@
   cursor: default;
 }
 
+.community-feed {
+  padding: clamp(14px, 4vw, 28px);
+  overflow: hidden;
+}
+
+.community-feed > :not(.community-reviews) {
+  flex-shrink: 0;
+}
+
 .community-reviews {
+  min-height: 0;
   margin: 0;
   padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #79669d #100d21;
+  scrollbar-width: thin;
   list-style: none;
   border: 1px solid #a78bfa40;
   border-radius: 12px;
   background: #100d21;
+}
+
+.community-pagination {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  border: 1px solid #a78bfa40;
+  border-radius: 12px;
+  background: #100d21;
+}
+
+.community-pagination p {
+  display: grid;
+  gap: 2px;
+  text-align: center;
+  font-size: 13px;
+}
+
+.community-pagination span {
+  color: #bcb5d0;
+  font-size: 12px;
+}
+
+.club-page .community-pagination button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+
+.community-pagination button[aria-disabled="true"] {
+  opacity: .5;
+  cursor: default;
+}
+
+.community-pagination button[aria-disabled="false"]:hover {
+  background: #392b57;
+}
+
+.community-pagination button:focus-visible {
+  outline: 2px solid #c4b5fd;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .community-reviews {
+    animation: community-page-in .16s ease-out;
+  }
+}
+
+@keyframes community-page-in {
+  from { opacity: .55; }
 }
 
 .community-review-row {
