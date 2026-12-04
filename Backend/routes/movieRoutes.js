@@ -1,36 +1,31 @@
 const router = require('express').Router();
 
-const {
-    getMovies,
-    getMovieById,
-} = require('../controllers/movieController');
-
-const {
-    getMovieReviews,
-    createMovieReview
-} = require('../controllers/reviewController');
-
-const { saveRating } = require('../controllers/ratingController');
+const { getMovies, getMovieById } = require('../controllers/movieController');
+const { getMovieReviews, createMovieReview, deleteMyReview } = require('../controllers/reviewController');
+const { saveRating, getMyRating, deleteMyRating } = require('../controllers/ratingController');
 const { requireAuth } = require('../middleware/authMiddleware');
 
-
-function validateMovieId(req, res, next, value) {
+function validateId(req, res, next, value, param) {
   if (!/^[1-9]\d*$/.test(value) || Number(value) > 2147483647) {
-    return res.status(400).json({ error: 'Invalid TMDB movie ID.' });
+    const error = param === 'reviewId' ? 'Invalid review ID.' : 'Invalid TMDB movie ID.';
+    return res.status(400).json({ error });
   }
   next();
 }
 
-router.param('id', validateMovieId);
-router.param('movieId', validateMovieId);
+router.param('id', validateId);
+router.param('movieId', validateId);
+router.param('reviewId', validateId);
 
 router.get('/', getMovies);
-
 router.get('/:id', getMovieById);
 
 router.get('/:movieId/reviews', getMovieReviews);
 router.post('/:movieId/reviews', requireAuth, createMovieReview);
+router.delete('/:movieId/reviews/:reviewId', requireAuth, deleteMyReview);
 
 router.post('/:movieId/ratings', requireAuth, saveRating);
+router.get('/:movieId/ratings/me', requireAuth, getMyRating);
+router.delete('/:movieId/ratings/me', requireAuth, deleteMyRating);
 
 module.exports = router;

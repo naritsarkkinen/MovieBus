@@ -3,6 +3,7 @@ import { apiRequest } from './client'
 export function toReview(row) {
   return {
     id: row.id,
+    userId: row.user_id,
     author: row.display_name ?? 'Explorer',
     text: row.body,
     date: row.created_at ?? null,
@@ -32,6 +33,18 @@ export function postRating(movieId, userId, score, options) {
     method: 'POST',
     body: { user_id: userId, score },
   })
+}
+
+export function fetchMyRating(movieId, token) {
+  return apiRequest(`/movies/${movieId}/ratings/me`, { token })
+}
+
+export function deleteMyRating(movieId, token) {
+  return apiRequest(`/movies/${movieId}/ratings/me`, { method: 'DELETE', token })
+}
+
+export function deleteMyReview(movieId, reviewId, token) {
+  return apiRequest(`/movies/${movieId}/reviews/${reviewId}`, { method: 'DELETE', token })
 }
 
 export function postReview(movieId, userId, body, options) {

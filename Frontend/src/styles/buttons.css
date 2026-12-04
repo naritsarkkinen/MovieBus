@@ -37,3 +37,13 @@
   box-shadow: 0 10px 40px #0009;
   white-space: nowrap;
 }
+.toast.toast-xp {
+  padding: 14px 24px;
+  gap: 10px;
+  color: #fff;
+  background: #302047;
+  border-color: #bca2e8;
+  font-size: 19px;
+  font-weight: 700;
+}
+.toast-xp svg { color: #ffe198; }

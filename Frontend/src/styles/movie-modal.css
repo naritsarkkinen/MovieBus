@@ -175,9 +175,27 @@
 }
 .mv-review > div {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 10px;
   font-size: 12px;
+}
+.feedback-delete {
+  display: inline-grid;
+  place-items: center;
+  vertical-align: middle;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #bdb1d1;
+}
+.rate-block .feedback-delete { margin-left: 6px; }
+.feedback-delete:hover, .feedback-delete:focus-visible {
+  color: #ffd1d8;
+  background: #e783971c;
 }
 .mv-review span {
   color: #fbd38d;

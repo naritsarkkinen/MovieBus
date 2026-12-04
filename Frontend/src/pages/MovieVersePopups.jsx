@@ -12,7 +12,7 @@ export default function MovieVersePopups(props) {
       {props.catalogueOpen && <CataloguePopup {...props} />}
       {props.friends.openFriend && <FriendPopup friends={props.friends} />}
       {props.selected && <MoviePopup {...props} />}
-        {props.profile.draft && (
+      {props.profile.draft && (
         <ProfilePopup
           profile={props.profile}
           onOpenAdmin={props.onOpenAdmin}
@@ -51,17 +51,20 @@ function FriendPopup({ friends }) {
   )
 }
 
-function MoviePopup({ selected, feedback, watchlist, favorites, reviewsFor, onCloseMovie, onShareMovie }) {
+function MoviePopup({ selected, feedback, watchlist, favorites, reviewsFor, profile, onCloseMovie, onShareMovie }) {
   return (
     <MovieVerseMovieModal
       movie={selected}
       myRating={feedback.myRatingFor(selected.id)}
+      currentUserId={profile.session?.profile.id}
+      onRemoveRating={() => feedback.rate(selected, null)}
+      onRemoveReview={id => feedback.removeReview(selected, id)}
       inWatchlist={watchlist.isSaved(selected.id)}
       inFavorites={favorites.isFavorite(selected.id)}
-onToggleFavorite={() => favorites.toggle(selected.id)}
+      onToggleFavorite={() => favorites.toggle(selected.id)}
       review={feedback.draftFor(selected.id)}
       onReviewChange={(value) => feedback.setDraft(selected.id, value)}
-      onRate={(n) => feedback.rate(selected, n)}
+      onRate={n => feedback.rate(selected, n)}
       onToggleWatchlist={() => watchlist.toggleWatchlist(selected.id)}
       onSaveReview={() => feedback.saveReview(selected)}
       ratingPending={feedback.ratingPending}

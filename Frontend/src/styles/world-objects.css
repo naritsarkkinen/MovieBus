@@ -101,10 +101,91 @@
 }
 
 /* minimap (SVG) */
-.walk-minimap {
+.map-corner {
   position: absolute;
   right: 16px;
   bottom: 16px;
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+  pointer-events: none;
+  z-index: 5000;
+}
+.map-xp {
+  box-sizing: border-box;
+  width: 198px;
+  padding: 8px 12px;
+  anchor-name: --player-xp;
+  border: 1px solid #aa91ec70;
+  border-radius: 12px;
+  background: linear-gradient(125deg, #332650, #171327);
+  color: #faf6ff;
+  box-shadow: 0 3px 14px #100a2560;
+  font-variant-numeric: tabular-nums;
+}
+.map-xp-profile {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 4px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid #aa91ec40;
+  font-size: 13px;
+}
+.map-xp-profile strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.map-xp-profile button, .walk-info-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.xp-identity { flex: 1; min-width: 0; gap: 6px; padding: 3px; font: inherit; }
+.map-xp-profile .xp-identity { justify-content: flex-start; }
+.xp-logout { width: 24px; height: 24px; }
+.map-xp-profile button:hover, .map-xp-profile button:focus-visible { background: #ffffff19; }
+.walk-info { position: relative; pointer-events: auto; }
+.walk-info .walk-info-toggle {
+  width: 32px;
+  height: 32px;
+  border: 1px solid #aa91ec70;
+  border-radius: 50%;
+  background: #211a33;
+  color: #eee5ff;
+}
+.walk-info-toggle:hover, .walk-info-toggle[aria-expanded="true"] { border-color: #dac2ff; }
+.map-xp-heading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+}
+.map-xp-heading svg { color: #ffd584; fill: #ffd58430; }
+.map-xp-heading span { margin-left: auto; font-size: 12px; }
+.map-xp small { color: #d3c7e9; font-size: 12px; }
+.map-xp progress {
+  display: block;
+  width: 100%;
+  height: 6px;
+  margin: 4px 0 2px;
+  border: 0;
+  border-radius: 5px;
+  overflow: hidden;
+  appearance: none;
+  background: #4a3e60;
+}
+.map-xp progress::-webkit-progress-bar { background: #4a3e60; }
+.map-xp progress::-webkit-progress-value { background: #caa3ff; }
+.map-xp progress::-moz-progress-bar { background: #caa3ff; }
+.walk-minimap {
   width: 130px;
   height: auto;
   opacity: 0.8;
@@ -132,22 +213,34 @@
 }
 
 /* keyboard help box */
-.walk-help {
+.walk-player-info {
   position: absolute;
   left: 16px;
   bottom: 16px;
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  pointer-events: none;
+  z-index: 1;
+}
+.walk-help {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 6px);
+  width: max-content;
   display: flex;
   flex-direction: column;
   gap: 5px;
   font: 9px 'DM Mono';
   color: #a29ab8;
-  background: #0e0b1ecc;
+  background: #161123;
   border: 1px solid #ffffff12;
   border-radius: 10px;
   padding: 9px 11px;
-  pointer-events: none;
+  pointer-events: auto;
   z-index: 5000;
 }
+.walk-help[hidden] { display: none; }
 .walk-help b {
   color: #ddd0ff;
   letter-spacing: 1.2px;

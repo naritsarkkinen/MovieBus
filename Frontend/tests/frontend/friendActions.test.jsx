@@ -1,5 +1,5 @@
 
- // @vitest-environment happy-dom
+// @vitest-environment happy-dom
 import { useState, act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -108,6 +108,22 @@ function click(selector) {
   expect(button).not.toBeNull()
   act(() => button.click())
 }
+
+it('shows actual XP for joined accounts, including zero, without ranking demo guests', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => Response.json([
+    { user_id: 7, display_name: 'Robin', total_xp: 0 },
+    { user_id: 8, display_name: 'Mila', total_xp: 24 },
+    { user_id: 9, display_name: 'Other', total_xp: 60 },
+  ])))
+  await act(async () => root.render(<MovieVerseFriendsPanel
+    session={{ token: 'test', profile: { id: 7 } }} playerName="Robin" joined
+    friends={[{ id: 8, name: 'Mila' }]} invited={new Set()} accepted={new Set(['Mila'])}
+    declined={new Set()} />))
+  expect(members()).toContain('Mila Level 3 · 24 XP')
+  expect(members()).toContain('Robin (you) Level 1 · 0 XP')
+  expect(members()).toContain('Guest 1')
+  expect(members().join(' ')).not.toContain('Other')
+})
 
 function members() {
   return [...container.querySelectorAll('ul[aria-label="Party members"] li')]

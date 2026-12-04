@@ -77,9 +77,6 @@
 
 /* touch screens: arrow buttons instead of the keyboard help */
 @media (pointer: coarse), (max-width: 720px) {
-  .walk-help {
-    display: none;
-  }
   .walk-pad-controls {
     position: absolute;
     right: 12px;
@@ -116,11 +113,9 @@
   .walk-prompt {
     bottom: 132px;
   }
-  .walk-minimap {
-    width: 110px;
-    right: auto;
-    left: 12px;
-  }
+  .map-corner { right: 12px; bottom: 134px; }
+  .map-xp { width: min(173px, calc(80vw - 155px)); padding: 7px 8px; }
+  .walk-minimap { width: 110px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

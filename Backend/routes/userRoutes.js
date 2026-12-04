@@ -3,6 +3,9 @@ const { requireAuth } = require('../middleware/authMiddleware');
 const { getUserById, updateProfile } = require('../controllers/userController');
 const { getUserReviews } = require('../controllers/reviewController');
 
+const { getMyXp } = require('../controllers/xpController');
+
+router.get('/me/xp', requireAuth, getMyXp);
 router.get('/:id', getUserById);
 
 function onlyOwnProfile(req, res, next) {

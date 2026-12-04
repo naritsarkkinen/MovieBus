@@ -108,3 +108,22 @@
   width: 100%;
   margin-top: 25px;
 }
+.profile-panel.profile-above-xp {
+  position: fixed;
+  top: auto;
+  right: auto;
+  left: 16px;
+  bottom: 150px;
+  width: min(320px, calc(100vw - 32px));
+  max-height: calc(100dvh - 166px);
+  box-sizing: border-box;
+}
+
+@supports (bottom: anchor(top)) {
+  .profile-panel.profile-above-xp {
+    position-anchor: --player-xp;
+    left: anchor(left);
+    bottom: calc(anchor(top) + 8px);
+    max-height: calc(100dvh - anchor-size(height) - 40px);
+  }
+}

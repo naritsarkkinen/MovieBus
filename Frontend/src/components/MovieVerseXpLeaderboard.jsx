@@ -27,18 +27,18 @@ function Scores({ rows }) {
   )
 }
 
-function LeaderboardResults() {
+function LeaderboardResults({ token }) {
   const [result, setResult] = useState(null)
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     let active = true
-    loadXpLeaderboard().then(
+    loadXpLeaderboard({ token }).then(
       (data) => { if (active) setResult(data) },
       () => { if (active) setResult({ failed: true }) },
     )
     return () => { active = false }
-  }, [attempt])
+  }, [attempt, token])
 
   function retry() {
     setResult(null)
@@ -56,13 +56,13 @@ function LeaderboardResults() {
   }
   return (
     <>
-      {result.source === 'demo' && <p>Demo scores</p>}
+      <p>You and your friends</p>
       <Scores rows={result.rows} />
     </>
   )
 }
 
-export default function MovieVerseXpLeaderboard({ onClose }) {
+export default function MovieVerseXpLeaderboard({ token, onClose }) {
   const dialogRef = useRef(null)
 
   useLayoutEffect(() => {
@@ -92,7 +92,7 @@ export default function MovieVerseXpLeaderboard({ onClose }) {
           <X size={18} />
         </button>
         <h2 id="xp-leaderboard-title">XP leaderboard</h2>
-        <LeaderboardResults />
+        {token ? <LeaderboardResults key={token} token={token} /> : <p>Sign in to see your friends’ XP scores.</p>}
       </div>
     </dialog>
   )
