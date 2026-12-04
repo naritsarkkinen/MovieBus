@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import './MovieVersePage.css'
 import { zones } from '../data/MovieVerseData'
 import { splitMovies } from '../data/MovieVerseWorldLayout'
@@ -11,7 +11,8 @@ import useMovieCatalogue from '../hooks/useMovieCatalogue'
 import useMovieFilters from '../hooks/useMovieFilters'
 import useMovieFeedback from '../hooks/useMovieFeedback'
 import useWatchlist from '../hooks/useWatchlist'
-import MovieVerseCreateClub from '../components/MovieVersaCreateClub'
+import MovieVerseCreateClub from '../components/MovieVerseCreateClub'
+import MovieVerseClubs from '../components/MovieVerseClubs'
 import { createClub } from '../api/clubs'
 import useFavorites from '../hooks/useFavorites'
 import useCommunityMembership from '../hooks/useCommunityMembership'
@@ -43,6 +44,11 @@ function MovieVerseSession({ profile, toast, notify }) {
   const [catalogueOpen, setCatalogueOpen] = useState(false)
   const [leaderboardOpen, setLeaderboardOpen] = useState(false)
   const [createClubOpen, setCreateClubOpen] = useState(false)
+  const [creatingClub, setCreatingClub] = useState(false)
+  const creationInFlight = useRef(false)
+  const [openClubId, setOpenClubId] = useState(null)
+  const [sharingMovie, setSharingMovie] = useState(false)
+  const [portalMovie, setPortalMovie] = useState(null)
   const [clubMovieId, setClubMovieId] = useState(() =>
     new URLSearchParams(window.location.search).get('clubMovie') || '',
   )
@@ -101,38 +107,84 @@ function MovieVerseSession({ profile, toast, notify }) {
 }))
 const selected = movies.find((m) => m.id === selectedId)
   || favoriteMovies.find((m) => m.id === selectedId)
+  || (portalMovie?.id === selectedId ? portalMovie : null)
+  const clubPortal = world.placeOpen && (
+    world.zone === 'communities' ? 'browse' : world.zone === 'community' ? 'feed' : null
+  )
+  const clubMode = selected
+    ? (sharingMovie ? 'share' : null)
+    : (openClubId ? 'club' : clubPortal)
+  const clubsVisible = clubMode && !createClubOpen && !profile.draft
+  const { expire } = profile
+  const handleClubError = useCallback((error) => {
+    if (error.status === 401) expire()
+  }, [expire])
   const popupOpen = Boolean(
-  selected || friends.openFriend || profile.draft || catalogueOpen || leaderboardOpen || adminOpen || createClubOpen)
+  selected || friends.openFriend || profile.draft || catalogueOpen || leaderboardOpen || adminOpen || createClubOpen || clubMode)
   const paused = popupOpen || world.placeOpen
   const { name, avatar, skin } = profile.profile
 
   // top-most first
   useEscapeKey([
+    [createClubOpen, closeCreateClub],
+    [clubsVisible, closeClubs],
     [leaderboardOpen, () => setLeaderboardOpen(false)],
     [selectedId !== null, () => setSelectedId(null)],
     [friends.openFriend, friends.closeFriend],
     [profile.draft, profile.close],
     [catalogueOpen, () => setCatalogueOpen(false)],
-    [createClubOpen, () => setCreateClubOpen(false)],
     [world.placeOpen, world.closePlace],
     [true, friends.closePanel],
   ])
 
-  async function handleCreateClub(details) {
-  if (!profile.session?.token) {
-    notify('Sign in to create a club')
-    return
+  function closeCreateClub() {
+    if (!creationInFlight.current) setCreateClubOpen(false)
   }
 
-  try {
-    await createClub(details, profile.session.token)
-    setCreateClubOpen(false)
-    notify('Club created successfully!')
-  } catch (error) {
-    if (error.status === 401) profile.expire()
-    else notify(error.message)
+  function openCreateClub() {
+    if (profile.pending) return
+    friends.closePanel()
+    if (!profile.session?.token) {
+      profile.open()
+      notify('Sign in to create a club')
+      return
+    }
+    if (profile.draft) profile.close()
+    setCreateClubOpen(true)
   }
-}
+
+  async function handleCreateClub(details) {
+    if (creationInFlight.current) return
+    creationInFlight.current = true
+    setCreatingClub(true)
+    try {
+      const club = await createClub(details, profile.session.token)
+      setCreateClubOpen(false)
+      setOpenClubId(club.club_id)
+      notify('Club created successfully!')
+    } catch (error) {
+      if (error.status === 401) {
+        profile.expire()
+        setCreateClubOpen(false)
+        notify('Sign in to create a club')
+      }
+      else notify(error.message)
+    } finally {
+      creationInFlight.current = false
+      setCreatingClub(false)
+    }
+  }
+
+  function closeClubs() {
+    if (sharingMovie) setSharingMovie(false)
+    else if (openClubId) setOpenClubId(null)
+    else world.closePlace()
+  }
+
+  function openPortalMovie(movie) {
+    setPortalMovie(movie)
+    setSelectedId(movie.id)
+  }
   function openCard(card) {
     if (card.community) membership.toggleCommunity(card.community)
     else setSelectedId(card.movie.id)
@@ -194,11 +246,7 @@ const selected = movies.find((m) => m.id === selectedId)
             friends.openPanel()
           } else friends.togglePanel()
         }}
-        onCreateClub={() => {
-  friends.closePanel()
-  if (profile.draft) profile.close()
-  setCreateClubOpen(true)
-}}
+        onCreateClub={openCreateClub}
         friendCount={friends.list.length}
         friendsOpen={friends.panelOpen && !profile.draft}
         name={name}
@@ -252,7 +300,7 @@ const selected = movies.find((m) => m.id === selectedId)
 
       {leaderboardOpen && <MovieVerseXpLeaderboard onClose={() => setLeaderboardOpen(false)} />}
 
-      {world.placeOpen && (
+      {world.placeOpen && !clubPortal && (
         <MovieVersePlaceStack
         favoriteMovies={favoriteMovies}
           zone={world.zone}
@@ -281,6 +329,7 @@ const selected = movies.find((m) => m.id === selectedId)
         selected={selected}
         onSelectMovie={(movie) => setSelectedId(movie.id)}
         onCloseMovie={() => setSelectedId(null)}
+        onShareMovie={() => setSharingMovie(true)}
         feedback={feedback}
         watchlist={watchlist}
         favorites={favorites}
@@ -293,12 +342,38 @@ const selected = movies.find((m) => m.id === selectedId)
     onClose={() => setAdminOpen(false)}
   />
 )}
-{createClubOpen && (
-  <MovieVerseCreateClub
-    onClose={() => setCreateClubOpen(false)}
-    onCreate={handleCreateClub}
-  />
-)}
+      {createClubOpen && (
+        <MovieVerseCreateClub
+          onClose={closeCreateClub}
+          onCreate={handleCreateClub}
+          pending={creatingClub}
+        />
+      )}
+      {clubsVisible && (
+        <MovieVerseClubs
+          key={`${profile.session?.profile.id ?? 'guest'}-${clubMode}-${openClubId ?? ''}`}
+          mode={clubMode}
+          clubId={openClubId}
+          movie={selected}
+          movies={movies}
+          token={profile.session?.token}
+          onClose={closeClubs}
+          onClub={(id, message) => {
+            setOpenClubId(id)
+            if (message) notify(message)
+          }}
+          onMovie={openPortalMovie}
+          onSignIn={() => {
+            closeClubs()
+            profile.open()
+          }}
+          onError={handleClubError}
+          onClubExit={(message) => {
+            closeClubs()
+            notify(message)
+          }}
+        />
+      )}
       <MovieVerseToast message={toast} />
     </div>
   )

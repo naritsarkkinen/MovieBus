@@ -1,4 +1,4 @@
-import { Heart, MessageCircle, Star, X } from 'lucide-react'
+import { Forward, Heart, MessageCircle, Star, X } from 'lucide-react'
 import MoviePosterImage from './MoviePosterImage'
 import { formatRating } from '../api/movies'
 
@@ -16,6 +16,7 @@ export default function MovieVerseMovieModal({
   ratingPending,
   reviewPending,
   reviews = [],
+  onShareMovie,
   onClose,
 }) {
   return (
@@ -46,20 +47,30 @@ export default function MovieVerseMovieModal({
             <small>({movie.votes})</small>
           </p>
           <p className="movie-desc">{movie.desc}</p>
-          <button
-            className={'watchlist-button' + (inWatchlist ? ' saved' : '')}
-            onClick={onToggleWatchlist}
-          >
-            <Heart size={14} fill={inWatchlist ? 'currentColor' : 'none'} />
-            {inWatchlist ? 'Saved to watchlist' : 'Save to watchlist'}
-          </button>
-          <button
-  className={'watchlist-button' + (inFavorites ? ' saved' : '')}
-  onClick={onToggleFavorite}
->
-  <Heart size={14} fill={inFavorites ? 'currentColor' : 'none'} />
-  {inFavorites ? 'Remove from favorites' : 'Add to favorites'}
-</button>
+          <div className="movie-actions">
+            <div className="movie-save-actions">
+              <button
+                className={'watchlist-button' + (inWatchlist ? ' saved' : '')}
+                onClick={onToggleWatchlist}
+              >
+                <Heart size={14} fill={inWatchlist ? 'currentColor' : 'none'} />
+                {inWatchlist ? 'Saved to watchlist' : 'Save to watchlist'}
+              </button>
+              <button
+                className={'watchlist-button' + (inFavorites ? ' saved' : '')}
+                onClick={onToggleFavorite}
+              >
+                <Heart size={14} fill={inFavorites ? 'currentColor' : 'none'} />
+                {inFavorites ? 'Remove from favorites' : 'Add to favorites'}
+              </button>
+            </div>
+            {onShareMovie && (
+              <button type="button" className="icon-button movie-share-button" onClick={onShareMovie}
+                aria-label="Share to Club" title="Share to Club" aria-haspopup="dialog">
+                <Forward size={16} aria-hidden="true" />
+              </button>
+            )}
+          </div>
           <div className="rate-block">
             <b>YOUR RATING</b>
             <div className="stars">

@@ -2,22 +2,23 @@
 import { useState } from 'react'
 import '../styles/create-club.css'
 
-export default function MovieVerseCreateClub({ onClose, onCreate }) {
+export default function MovieVerseCreateClub({ onClose, onCreate, pending }) {
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const [maxMembers, setMaxMembers] = useState(10)
 
   function handleSubmit(event) {
     event.preventDefault()
-    onCreate({ name, description, max_members: Number(maxMembers) })
+    if (pending) return
+    onCreate({ name: name.trim(), description, max_members: Number(maxMembers) })
   }
 
   return (
     <div className="club-modal-backdrop" onMouseDown={(e) => {
       if (e.target === e.currentTarget) onClose()
     }}>
-      <form className="club-modal" onSubmit={handleSubmit}>
-        <h2>Create Club</h2>
+      <form className="club-modal" onSubmit={handleSubmit} role="dialog" aria-modal="true" aria-labelledby="create-club-title">
+        <h2 id="create-club-title">Create Club</h2>
 
         <label htmlFor="club-name">Club name</label>
         <input
@@ -50,8 +51,10 @@ export default function MovieVerseCreateClub({ onClose, onCreate }) {
         />
 
         <div className="club-modal-actions">
-          <button type="button" onClick={onClose}>Cancel</button>
-          <button type="submit">Create Club</button>
+          <button type="button" onClick={onClose} disabled={pending}>Cancel</button>
+          <button type="submit" disabled={pending || name.trim().length < 3}>
+            {pending ? 'Creating…' : 'Create Club'}
+          </button>
         </div>
       </form>
     </div>

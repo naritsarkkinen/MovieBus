@@ -58,6 +58,32 @@
   margin: 22px 0;
 }
 
+.movie-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 2px 0 16px;
+}
+
+.movie-save-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.movie-share-button.icon-button {
+  flex: 0 0 34px;
+  height: 34px;
+}
+
+.movie-share-button:hover,
+.movie-share-button:focus-visible {
+  color: #ddd6fe;
+  border-color: #a78bfa80;
+  background: #a78bfa20;
+}
+
 .watchlist-button {
   display: inline-flex;
   align-items: center;
@@ -68,7 +94,6 @@
   border-radius: 9px;
   padding: 7px 12px;
   font-size: 12px;
-  margin: 2px 0 16px;
 }
 .watchlist-button.saved {
   background: #e11d4840;

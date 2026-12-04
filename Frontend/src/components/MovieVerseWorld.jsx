@@ -325,6 +325,7 @@ export default function MovieVerseWorld({
 
       <MovieVerseMinimap map={map} zone={zone} dotRef={minimapDotRef} />
       <MovieVerseControls
+        hidden
         onPress={(direction) => game.current.keys.add(direction)}
         onRelease={(direction) => game.current.keys.delete(direction)}
       />

@@ -2,19 +2,24 @@
 const pool = require('../config/database');
 
 async function createClub(req, res, next) {
-  const name = String(req.body?.name || '').trim();
-  const description = String(req.body?.description || '').trim();
-  const maxMembers = Number(req.body?.max_members);
+  const { name: rawName, description: rawDescription = '', max_members: maxMembers = 10 } = req.body ?? {};
+  const name = typeof rawName === 'string' ? rawName.trim() : '';
+  const description = typeof rawDescription === 'string' ? rawDescription.trim() : null;
 
-  if (name.length < 3 || name.length > 100 ||
-      description.length > 1000 ||
-      !Number.isInteger(maxMembers) || maxMembers < 2 || maxMembers > 100) {
-    return res.status(400).json({ error: 'Invalid club details' });
+  if (name.length < 3 || name.length > 100) {
+    return res.status(400).json({ error: 'Club name must be 3–100 characters.' });
+  }
+  if (description === null || description.length > 1000) {
+    return res.status(400).json({ error: 'Description must be text of at most 1,000 characters.' });
+  }
+  if (!Number.isInteger(maxMembers) || maxMembers < 2 || maxMembers > 100) {
+    return res.status(400).json({ error: 'Maximum members must be a whole number between 2 and 100.' });
   }
 
   const client = await pool.connect().catch(next);
   if (!client) return;
 
+  let rollbackError;
   try {
     await client.query('BEGIN');
 
@@ -33,10 +38,14 @@ async function createClub(req, res, next) {
     await client.query('COMMIT');
     res.status(201).json(rows[0]);
   } catch (error) {
-    await client.query('ROLLBACK');
+    try {
+      await client.query('ROLLBACK');
+    } catch (failure) {
+      rollbackError = failure;
+    }
     next(error);
   } finally {
-    client.release();
+    client.release(rollbackError);
   }
 }
 

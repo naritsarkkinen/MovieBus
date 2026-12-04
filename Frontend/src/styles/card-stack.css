@@ -94,6 +94,15 @@
   font-size: 12px;
   color: #a69bc9;
 }
+.stack-card-description {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  color: #bcb5d0;
+  font-size: 12px;
+}
+
 .card-stack-hint {
   margin: 0;
   font: 12px 'DM Mono';

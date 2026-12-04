@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { authenticate, saveAvatar } from '../api/users'
 
 const GUEST = { name: 'Guest', skin: 'violet', avatar: '🧑🏽‍🚀' }
@@ -23,6 +23,7 @@ export default function useProfileEditor(notify, onSignOut) {
   const [session, setSession] = useState(readSession)
   const [draft, setDraft] = useState(null)
   const [pending, setPending] = useState(false)
+  const expire = useCallback(() => setSession(null), [])
   const profile = session?.profile ?? GUEST
 
   useEffect(() => {
@@ -94,6 +95,6 @@ export default function useProfileEditor(notify, onSignOut) {
     signIn,
     signOut,
     save,
-    expire: () => setSession(null),
+    expire,
   }
 }

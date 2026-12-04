@@ -6,7 +6,9 @@ const ARROWS = [
   ['right', '▶'],
 ]
 
-export default function MovieVerseControls({ onPress, onRelease }) {
+export default function MovieVerseControls({ onPress, onRelease, hidden = false }) {
+  if (hidden) return null
+
   return (
     <>
       <div className="walk-help">
