@@ -108,22 +108,18 @@
   width: 100%;
   margin-top: 25px;
 }
-.profile-panel.profile-above-xp {
-  position: fixed;
-  top: auto;
-  right: auto;
-  left: 16px;
-  bottom: 150px;
-  width: min(320px, calc(100vw - 32px));
-  max-height: calc(100dvh - 166px);
-  box-sizing: border-box;
+.walk-player-info.profile-open {
+  z-index: 16;
+  grid-template-rows: minmax(0, auto) auto;
+  max-height: calc(100dvh - 32px);
 }
-
-@supports (bottom: anchor(top)) {
-  .profile-panel.profile-above-xp {
-    position-anchor: --player-xp;
-    left: anchor(left);
-    bottom: calc(anchor(top) + 8px);
-    max-height: calc(100dvh - anchor-size(height) - 40px);
-  }
+.profile-slot { display: contents; }
+.profile-slot > .profile-panel {
+  position: relative;
+  inset: auto;
+  width: min(320px, calc(100vw - 32px));
+  min-height: 0;
+  max-height: none;
+  pointer-events: auto;
+  box-sizing: border-box;
 }

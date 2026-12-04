@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom'
 import MovieVerseCatalogue from '../components/MovieVerseCatalogue'
 import MovieVerseFriendModal from '../components/MovieVerseFriendModal'
 import MovieVerseMovieModal from '../components/MovieVerseMovieModal'
@@ -7,17 +8,13 @@ import { API_FAILED_TEXT } from '../data/MovieVersePlaces'
 // the big popups on top of the world:
 // catalogue, one friend, one movie, and Avatar Studio
 export default function MovieVersePopups(props) {
+  const profilePopup = props.profile.draft && <ProfilePopup profile={props.profile} onOpenAdmin={props.onOpenAdmin} />
   return (
     <>
       {props.catalogueOpen && <CataloguePopup {...props} />}
       {props.friends.openFriend && <FriendPopup friends={props.friends} />}
       {props.selected && <MoviePopup {...props} />}
-      {props.profile.draft && (
-        <ProfilePopup
-          profile={props.profile}
-          onOpenAdmin={props.onOpenAdmin}
-        />
-      )}
+      {props.profileSlot ? createPortal(profilePopup, props.profileSlot) : profilePopup}
     </>
   )
 }
@@ -76,7 +73,7 @@ function MoviePopup({ selected, feedback, watchlist, favorites, reviewsFor, prof
   )
 }
 
-function ProfilePopup({ profile, onOpenAdmin }) {
+export function ProfilePopup({ profile, onOpenAdmin }) {
   return (
     <MovieVerseProfileModal
       {...profile.draft}
