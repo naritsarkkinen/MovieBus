@@ -3,7 +3,6 @@ import { useState } from 'react'
 // my ratings + review drafts for the movie modal.
 // api = useMovieVerseApi, refreshMovie = useMovieCatalogue
 export default function useMovieFeedback({ api, refreshMovie }) {
-  const [myRatings, setMyRatings] = useState({})
   const [ratingPending, setRatingPending] = useState(false)
   const [reviewDrafts, setReviewDrafts] = useState({})
   const [reviewPending, setReviewPending] = useState(false)
@@ -12,9 +11,8 @@ export default function useMovieFeedback({ api, refreshMovie }) {
     if (ratingPending) return
     setRatingPending(true)
     try {
-      const score = await api.sendRating(movie, value)
-      if (score === null) return
-      setMyRatings((ratings) => ({ ...ratings, [movie.id]: score }))
+      const result = value === null ? await api.removeRating(movie) : await api.sendRating(movie, value)
+      if (result === null) return
       await refreshMovie(movie.id)
     } finally {
       setRatingPending(false)
@@ -44,7 +42,16 @@ export default function useMovieFeedback({ api, refreshMovie }) {
   }
 
   return {
-    myRatingFor: (movieId) => myRatings[movieId],
+    myRatingFor: api.myRatingFor,
+    async removeReview(movie, id) {
+      if (reviewPending) return
+      setReviewPending(true)
+      try {
+        await api.removeReview(movie, id)
+      } finally {
+        setReviewPending(false)
+      }
+    },
     draftFor: (movieId) => reviewDrafts[movieId] || '',
     setDraft,
     rate,

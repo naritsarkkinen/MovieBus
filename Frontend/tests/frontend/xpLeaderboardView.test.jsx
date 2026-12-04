@@ -25,6 +25,7 @@ beforeEach(() => {
 afterEach(() => {
   act(() => root.unmount())
   container.remove()
+  sessionStorage.clear()
   vi.unstubAllGlobals()
   vi.unstubAllEnvs()
 })
@@ -36,16 +37,14 @@ async function openLeaderboard() {
   return container.querySelector('dialog[open]')
 }
 
-it('dismisses the friends panel when opening demo scores and returns focus to the HUD with Escape', async () => {
+it('asks guests to sign in and returns focus to the HUD with Escape', async () => {
   await act(async () => root.render(<MovieVersePage />))
   act(() => container.querySelector('[aria-label="Friends"]').click())
   expect(container.querySelector('#friends-panel')).toBeTruthy()
   const dialog = await openLeaderboard()
   expect(dialog.querySelector('h2').textContent).toBe('XP leaderboard')
-  expect(dialog.textContent).toContain('Demo scores')
-  const rows = [...dialog.querySelectorAll('tbody tr')]
-  expect(rows.length).toBeGreaterThan(0)
-  expect(rows[0].querySelector('th[scope="row"]').textContent).toBe('Mila')
+  expect(dialog.textContent).toContain('Sign in')
+  expect(xpResponse).not.toHaveBeenCalled()
   const close = dialog.querySelector('button[aria-label="Close"]')
   expect(document.activeElement).toBe(close)
   act(() => close.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })))
@@ -55,6 +54,10 @@ it('dismisses the friends panel when opening demo scores and returns focus to th
 })
 
 it('retries an unavailable live leaderboard and displays a live empty result', async () => {
+  const payload = btoa(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + 3600 }))
+  sessionStorage.setItem('moviebus.session', JSON.stringify({
+    token: 'test.' + payload + '.test', profile: { id: 1, name: 'Explorer' },
+  }))
   vi.stubEnv('VITE_XP_LEADERBOARD_PATH', '/leaderboards/xp')
   xpResponse.mockResolvedValueOnce(Response.json({}, { status: 503 }))
     .mockResolvedValueOnce(Response.json([]))

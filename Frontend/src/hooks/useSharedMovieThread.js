@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import { fetchReviews } from '../api/reviews'
 
-export default function useSharedMovieThread(movieId, lastPostedReviewId) {
+export default function useSharedMovieThread(movieId, reviewRevision) {
   const [refreshCount, setRefreshCount] = useState(0)
   const [result, setResult] = useState(null)
   const request = useMemo(
-    () => movieId ? { movieId, lastPostedReviewId, refreshCount } : null,
-    [movieId, lastPostedReviewId, refreshCount],
+    () => movieId ? { movieId, reviewRevision, refreshCount } : null,
+    [movieId, reviewRevision, refreshCount],
   )
 
   useEffect(() => {

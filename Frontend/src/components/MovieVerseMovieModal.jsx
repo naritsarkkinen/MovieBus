@@ -1,10 +1,13 @@
-import { Heart, MessageCircle, Star, X } from 'lucide-react'
+import { Heart, MessageCircle, Star, Trash2, X } from 'lucide-react'
 import MoviePosterImage from './MoviePosterImage'
 import { formatRating } from '../api/movies'
 
 export default function MovieVerseMovieModal({
   movie,
   myRating,
+  currentUserId,
+  onRemoveRating,
+  onRemoveReview,
   inWatchlist,
   inFavorites,
   onToggleFavorite,
@@ -54,12 +57,12 @@ export default function MovieVerseMovieModal({
             {inWatchlist ? 'Saved to watchlist' : 'Save to watchlist'}
           </button>
           <button
-  className={'watchlist-button' + (inFavorites ? ' saved' : '')}
-  onClick={onToggleFavorite}
->
-  <Heart size={14} fill={inFavorites ? 'currentColor' : 'none'} />
-  {inFavorites ? 'Remove from favorites' : 'Add to favorites'}
-</button>
+            className={'watchlist-button' + (inFavorites ? ' saved' : '')}
+            onClick={onToggleFavorite}
+          >
+            <Heart size={14} fill={inFavorites ? 'currentColor' : 'none'} />
+            {inFavorites ? 'Remove from favorites' : 'Add to favorites'}
+          </button>
           <div className="rate-block">
             <b>YOUR RATING</b>
             <div className="stars">
@@ -80,6 +83,12 @@ export default function MovieVerseMovieModal({
                 ? `You rated this ${myRating} / 5`
                 : 'Tap a star to rate this movie'}
             </small>
+            {currentUserId && myRating > 0 && (
+              <button type="button" className="feedback-delete" disabled={ratingPending}
+                aria-label="Remove my rating" title="Remove my rating" onClick={onRemoveRating}>
+                <Trash2 size={15} aria-hidden="true" />
+              </button>
+            )}
           </div>
           <div className="review-block">
             <label htmlFor="mv-review">ADD TO THE CONVERSATION</label>
@@ -107,6 +116,12 @@ export default function MovieVerseMovieModal({
               <div className="mv-review" key={r.id}>
                 <div>
                   <b>{r.author}</b>
+                  {currentUserId && String(r.userId) === String(currentUserId) && (
+                    <button type="button" className="feedback-delete" disabled={reviewPending}
+                      aria-label="Delete my review" title="Delete my review" onClick={() => onRemoveReview(r.id)}>
+                      <Trash2 size={15} aria-hidden="true" />
+                    </button>
+                  )}
                 </div>
                 <p>{r.text}</p>
               </div>

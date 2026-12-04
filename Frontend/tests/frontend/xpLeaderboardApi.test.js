@@ -9,14 +9,15 @@ afterEach(() => {
   vi.unstubAllEnvs()
 })
 
-it('identifies demo scores without requesting live data', async () => {
+it('requests the friends leaderboard with the session token by default', async () => {
   vi.stubEnv('VITE_XP_LEADERBOARD_PATH', '')
-  const fetch = vi.fn()
+  const fetch = vi.fn().mockResolvedValue(Response.json([row]))
   vi.stubGlobal('fetch', fetch)
-  const result = await loadXpLeaderboard()
-  expect(result.source).toBe('demo')
-  expect(result.rows.length).toBeGreaterThan(0)
-  expect(fetch).not.toHaveBeenCalled()
+  const result = await loadXpLeaderboard({ token: 'test-token' })
+  expect(result.rows[0].xp).toBe(0)
+  expect(fetch).toHaveBeenCalledWith('/api/leaderboards/xp', expect.objectContaining({
+    headers: { Authorization: 'Bearer test-token' },
+  }))
 })
 
 it('ranks all live scores, preserves ties and keeps users with zero XP', async () => {

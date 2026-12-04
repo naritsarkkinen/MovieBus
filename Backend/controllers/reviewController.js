@@ -1,4 +1,5 @@
 const pool = require('../config/database');
+const { saveWithMovieXp } = require('../services/xpService');
 
 const tmdb = require('../services/tmdbService');
 
@@ -53,16 +54,29 @@ async function createMovieReview(req, res, next) {
 
   try {
     await tmdb.getMovieDetails(req.params.movieId);
-    const result = await pool.query(
+    const saved = await saveWithMovieXp(req.user.id, req.params.movieId, client => client.query(
       `INSERT INTO reviews (user_id, tmdb_id, body)
        VALUES ($1, $2, $3)
        RETURNING *, tmdb_id AS movie_id`,
       [req.user.id, req.params.movieId, body]
-    );
-    res.status(201).json(result.rows[0]);
+    ));
+    res.status(201).json(saved);
   } catch (error) {
     next(error);
   }
 }
 
-module.exports = { getMovieReviews, getUserReviews, createMovieReview };
+async function deleteMyReview(req, res, next) {
+  try {
+    const { movieId, reviewId } = req.params;
+    const result = await saveWithMovieXp(req.user.id, movieId, client => client.query(
+      'DELETE FROM reviews WHERE user_id = $1 AND tmdb_id = $2 AND id = $3',
+      [req.user.id, movieId, reviewId]
+    ));
+    res.json(result);
+  } catch (error) {
+    next(error);
+  }
+}
+
+module.exports = { getMovieReviews, getUserReviews, createMovieReview, deleteMyReview };

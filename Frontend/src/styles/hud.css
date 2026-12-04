@@ -300,6 +300,7 @@
   color: white;
 }
 .user-chip {
+  pointer-events: auto;
   border: 1px solid #ffffff18;
   background: #ffffff08;
   border-radius: 20px;
@@ -311,15 +312,4 @@
 }
 .user-chip > span:first-child {
   font-size: 20px;
-}
-.hud-logout {
-  width: 34px;
-  height: 34px;
-  flex-shrink: 0;
-  color: #c4b5fd;
-}
-.hud-logout:hover,
-.hud-logout:focus-visible {
-  background: #8b5cf62b;
-  border-color: #a78bfa;
 }

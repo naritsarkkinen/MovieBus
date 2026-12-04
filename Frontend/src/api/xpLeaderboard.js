@@ -1,12 +1,5 @@
 import { apiRequest } from './client'
 
-const demoScores = [
-  { user_id: 1, display_name: 'Mila', total_xp: 320 },
-  { user_id: 2, display_name: 'Alex', total_xp: 260 },
-  { user_id: 3, display_name: 'Noah', total_xp: 260 },
-  { user_id: 4, display_name: 'Robin', total_xp: 180 },
-]
-
 function nonnegativeInteger(value) {
   // PostgreSQL can return integer aggregates as decimal strings.
   const number = typeof value === 'string' && /^\d+$/.test(value) ? Number(value) : value
@@ -35,8 +28,7 @@ function rankScores(scores) {
 }
 
 export async function loadXpLeaderboard({ path = import.meta.env.VITE_XP_LEADERBOARD_PATH, ...options } = {}) {
-  const endpoint = path?.trim()
-  if (!endpoint) return { source: 'demo', rows: rankScores(demoScores) }
+  const endpoint = path?.trim() || '/leaderboards/xp'
   const scores = await apiRequest(endpoint.startsWith('/') ? endpoint : '/' + endpoint, options)
   return { source: 'live', rows: rankScores(scores) }
 }

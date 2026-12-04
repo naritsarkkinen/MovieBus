@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import MovieVerseMinimap from './MovieVerseMinimap'
-import MovieVerseControls from './MovieVerseControls'
+import MovieVerseControls, { MovementHelp } from './MovieVerseControls'
 import MovieVersePortal from './MovieVersePortal'
 import { maps, placeAt, placeSpawn } from '../data/MovieVerseWorldLayout'
 
@@ -240,7 +240,7 @@ export default function MovieVerseWorld({
   // screen click → map coordinates (undo camera + zoom)
   function walkToPointer(e) {
     if (paused || e.button > 0) return
-    if (e.target instanceof Element && e.target.closest('button')) return
+    if (e.target instanceof Element && e.target.closest('button, .walk-info')) return
     const rect = viewportRef.current.getBoundingClientRect()
     const g = game.current
     g.target = {
@@ -323,7 +323,10 @@ export default function MovieVerseWorld({
         </div>
       </div>
 
-      <MovieVerseMinimap map={map} zone={zone} dotRef={minimapDotRef} />
+      <div className="map-corner">
+        <MovementHelp />
+        <MovieVerseMinimap map={map} zone={zone} dotRef={minimapDotRef} />
+      </div>
       <MovieVerseControls
         onPress={(direction) => game.current.keys.add(direction)}
         onRelease={(direction) => game.current.keys.delete(direction)}

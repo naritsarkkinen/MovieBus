@@ -5,6 +5,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import useProfileEditor from '../../src/hooks/useProfileEditor'
 import MovieVersePopups from '../../src/pages/MovieVersePopups'
 import MovieVerseHud from '../../src/components/MovieVerseHud'
+import MovieVerseXpPanel from '../../src/components/MovieVerseXpPanel'
 
 let editor
 let root
@@ -14,7 +15,8 @@ function Profile() {
   editor = useProfileEditor(vi.fn())
   return <>
     <MovieVerseHud zones={[]} search="" searchResults={[]} name={editor.profile.name}
-      onSignOut={editor.session ? editor.signOut : undefined} />
+      signedIn={Boolean(editor.session)} />
+    <MovieVerseXpPanel session={editor.session} onSignOut={editor.signOut} onProfile={editor.open} />
     <MovieVersePopups profile={editor} friends={{}} />
   </>
 }
@@ -64,13 +66,18 @@ it('signs out beside the profile button with the panel closed and stays signed o
   await login()
   reload()
   expect(container.querySelector('#profile-panel')).toBeNull()
-  const signOut = container.querySelector('.user-chip + button[aria-label="Log out"]')
+  expect(container.querySelector('.mv-hud .user-chip')).toBeNull()
+  act(() => container.querySelector('.xp-identity').click())
+  expect(container.querySelector('#profile-panel')).not.toBeNull()
+  act(() => editor.close())
+  const signOut = container.querySelector('.map-xp button[aria-label="Log out"]')
   expect(signOut).not.toBeNull()
   act(() => signOut.click())
   expect(editor.session).toBeNull()
   reload()
   expect(editor.profile.name).toBe('Guest')
-  act(() => editor.open())
+  expect(container.querySelector('.map-xp')).toBeNull()
+  act(() => container.querySelector('button[aria-label="Profile: Guest"]').click())
   expect(container.querySelector('h2').textContent).toBe('Sign in')
   expect(container.querySelector('button[aria-label="Log out"]')).toBeNull()
 })

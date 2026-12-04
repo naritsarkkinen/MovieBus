@@ -17,6 +17,7 @@ import useProfileEditor from '../hooks/useProfileEditor'
 import useFriends from '../hooks/useFriends'
 import useWorldNavigation from '../hooks/useWorldNavigation'
 import MovieVerseWorld from '../components/MovieVerseWorld'
+import MovieVerseXpPanel from '../components/MovieVerseXpPanel'
 import MovieVerseHud from '../components/MovieVerseHud'
 import MovieVerseXpLeaderboard from '../components/MovieVerseXpLeaderboard'
 import MovieVerseFriendsPanel from '../components/MovieVerseFriendsPanel'
@@ -45,12 +46,12 @@ function MovieVerseSession({ profile, toast, notify }) {
   )
   const [adminOpen, setAdminOpen] = useState(false)
 
- const friends = useFriends(
-  notify,
-  Boolean(clubMovieId),
-  profile.session,
-  profile.expire
-)
+  const friends = useFriends(
+    notify,
+    Boolean(clubMovieId),
+    profile.session,
+    profile.expire
+  )
   const catalogue = useMovieCatalogue({ selectedId, notify })
   const filters = useMovieFilters(catalogue.movies)
   const watchlist = useWatchlist(notify)
@@ -66,7 +67,7 @@ function MovieVerseSession({ profile, toast, notify }) {
   const userReviews = usePartyUserReviews({
     session: profile.session,
     active: friends.panelOpen && membership.joined,
-    revision: api.lastPostedReviewId,
+    revision: api.reviewRevision,
   })
   const world = useWorldNavigation({
     onStudio: profile.open,
@@ -78,27 +79,27 @@ function MovieVerseSession({ profile, toast, notify }) {
   const clubMovie = movies.find((movie) => String(movie.id) === clubMovieId)
   const thread = useSharedMovieThread(
     friends.panelOpen && membership.joined && clubMovie ? clubMovie.id : null,
-    api.lastPostedReviewId,
+    api.reviewRevision,
   )
   
   const groups = useMemo(() => splitMovies(movies), [movies])
   const stackMovies = (groups[world.zone] || []).filter((m) => filters.visibleIds.has(m.id))
   const watchlistMovies = movies.filter((m) => watchlist.isSaved(m.id))
   const favoriteMovies = favorites.movies.map((m) => ({
-  id: m.tmdb_id,
-  title: m.title || 'Movie unavailable',
-  year: m.release_year || '',
-  genre: m.genres?.join(', ') || '',
-  rating: m.tmdb_rating ?? 0,
-  poster: m.poster_url,
-  color: 'blue',
-  emoji: '🎬',
-  desc: m.description || '',
-  votes: '',
-}))
-const selected = movies.find((m) => m.id === selectedId)
+    id: m.tmdb_id,
+    title: m.title || 'Movie unavailable',
+    year: m.release_year || '',
+    genre: m.genres?.join(', ') || '',
+    rating: m.tmdb_rating ?? 0,
+    poster: m.poster_url,
+    color: 'blue',
+    emoji: '🎬',
+    desc: m.description || '',
+    votes: '',
+  }))
+  const selected = movies.find((m) => m.id === selectedId)
   || favoriteMovies.find((m) => m.id === selectedId)
-   const popupOpen = Boolean(selected || friends.openFriend || profile.draft || catalogueOpen || leaderboardOpen || adminOpen)
+  const popupOpen = Boolean(selected || friends.openFriend || profile.draft || catalogueOpen || leaderboardOpen || adminOpen)
   // paused = no walking while something covers the world
   const paused = popupOpen || world.placeOpen
   const { name, avatar, skin } = profile.profile
@@ -127,6 +128,14 @@ const selected = movies.find((m) => m.id === selectedId)
     if (friends.panelOpen) friends.closePanel()
   }
 
+  function toggleProfile() {
+    if (profile.draft) profile.close()
+    else {
+      friends.closePanel()
+      profile.open()
+    }
+  }
+
   async function copyReviewLink(movieId) {
     const url = new URL(window.location.pathname, window.location.origin)
     url.searchParams.set('clubMovie', movieId)
@@ -153,6 +162,11 @@ const selected = movies.find((m) => m.id === selectedId)
         paused={paused}
         onOpenFriend={friends.showFriend}
       />
+      <div className="walk-player-info">
+        <MovieVerseXpPanel session={profile.session} avatar={avatar} revision={api.xpRevision}
+          onProfile={toggleProfile} profileOpen={Boolean(profile.draft)}
+          onSignOut={profile.signOut} pending={profile.pending} />
+      </div>
 
       <MovieVerseHud
         zones={zones}
@@ -177,18 +191,6 @@ const selected = movies.find((m) => m.id === selectedId)
         }}
         friendCount={friends.list.length}
         friendsOpen={friends.panelOpen && !profile.draft}
-        name={name}
-        avatar={avatar}
-        profileOpen={Boolean(profile.draft)}
-        onSignOut={profile.session ? profile.signOut : undefined}
-        profilePending={profile.pending}
-        onProfile={() => {
-          if (profile.draft) profile.close()
-          else {
-            friends.closePanel()
-            profile.open()
-          }
-        }}
       />
 
       {friends.panelOpen && !profile.draft && (
@@ -205,6 +207,8 @@ const selected = movies.find((m) => m.id === selectedId)
           declined={friends.declined}
           joined={membership.joined}
           playerName={name}
+          session={profile.session}
+          xpRevision={api.xpRevision}
           userReviews={userReviews}
           onClose={friends.closePanel}
           onInvite={friends.invite}
@@ -226,11 +230,11 @@ const selected = movies.find((m) => m.id === selectedId)
         </MovieVerseFriendsPanel>
       )}
 
-      {leaderboardOpen && <MovieVerseXpLeaderboard onClose={() => setLeaderboardOpen(false)} />}
+      {leaderboardOpen && <MovieVerseXpLeaderboard token={profile.session?.token} onClose={() => setLeaderboardOpen(false)} />}
 
       {world.placeOpen && (
         <MovieVersePlaceStack
-        favoriteMovies={favoriteMovies}
+          favoriteMovies={favoriteMovies}
           zone={world.zone}
           stackMovies={stackMovies}
           watchlistMovies={watchlistMovies}
@@ -244,10 +248,10 @@ const selected = movies.find((m) => m.id === selectedId)
       )}
 
       <MovieVersePopups
-      onOpenAdmin={() => {
-  profile.close()
-  setAdminOpen(true)
-}}
+        onOpenAdmin={() => {
+          profile.close()
+          setAdminOpen(true)
+        }}
         catalogueOpen={catalogueOpen}
         leaderboardOpen={leaderboardOpen}
         onCloseCatalogue={() => setCatalogueOpen(false)}
@@ -263,13 +267,13 @@ const selected = movies.find((m) => m.id === selectedId)
         reviewsFor={api.reviewsFor}
         profile={profile}
       />
-{adminOpen && (
-  <AdminDashboard
-    open={adminOpen}
-    onClose={() => setAdminOpen(false)}
-  />
-)}
-      <MovieVerseToast message={toast} />
+      {adminOpen && (
+        <AdminDashboard
+          open={adminOpen}
+          onClose={() => setAdminOpen(false)}
+        />
+      )}
+      <MovieVerseToast toast={toast} />
     </div>
   )
 }

@@ -1,8 +1,15 @@
 import { useState } from 'react'
+import useXpData from '../hooks/useXpData'
+import { loadXpLeaderboard } from '../api/xpLeaderboard'
+import { levelForXp } from '../data/xp'
 import { MoveUpRight, Radio, UserMinus, UserPlus, X } from 'lucide-react'
 import { ROOM_CAPACITY, roomGuests, roomOccupancy } from '../data/MovieVerseData'
 import MovieVersePartyReviews from './MovieVersePartyReviews'
 
+async function loadMemberScores(token) {
+  const { rows } = await loadXpLeaderboard({ token })
+  return new Map(rows.map(row => [row.id, row.xp]))
+}
 
 function RecipientInvitation({ friend, full, onRespond }) {
   const [expanded, setExpanded] = useState(false)
@@ -41,6 +48,8 @@ export default function MovieVerseFriendsPanel({
   declined,
   joined,
   playerName,
+  session,
+  xpRevision,
   userReviews,
   children,
   onClose,
@@ -56,9 +65,15 @@ export default function MovieVerseFriendsPanel({
   const occupancy = roomOccupancy(accepted.size, joined)
   const full = occupancy >= ROOM_CAPACITY
   const [successMessage, setSuccessMessage] = useState('')
+  const token = session?.token
+  const scores = useXpData(token, loadMemberScores, xpRevision, accepted)
 
-
-
+  function progress(id) {
+    if (!id || !token) return null
+    if (scores === undefined) return <small>Loading XP…</small>
+    const xp = scores?.get(Number(id))
+    return <small>{xp === undefined ? 'XP unavailable' : `Level ${levelForXp(xp)} · ${xp} XP`}</small>
+  }
   return (
     <aside id="friends-panel" className="friends-panel">
       <div className="friends-head">
@@ -98,72 +113,72 @@ export default function MovieVerseFriendsPanel({
         </section>
       )}
       
-<div className="add-friend">
-  <label htmlFor="friend-name">Find friends</label>
-  <input
-    id="friend-name"
-    placeholder="Search users..."
-    maxLength={40}
-    onChange={(e) => onSearchFriend(e.target.value)}
-  />
+      <div className="add-friend">
+        <label htmlFor="friend-name">Find friends</label>
+        <input
+          id="friend-name"
+          placeholder="Search users..."
+          maxLength={40}
+          onChange={(e) => onSearchFriend(e.target.value)}
+        />
 
-  {successMessage && (
-    <div className="friend-success" role="status">
-      ✓ {successMessage}
-    </div>
-  )}
-
-  <div className="friend-search-results">
-    {searchResults.map((user) => (
-      <div className="friend-search-row" key={user.id}>
-        <div className="friend-search-user">
-          <div className="friend-avatar lavender">
-            {user.avatar_emoji || user.display_name[0].toUpperCase()}
+        {successMessage && (
+          <div className="friend-success" role="status">
+            ✓ {successMessage}
           </div>
-          <span>{user.display_name}</span>
+        )}
+
+        <div className="friend-search-results">
+          {searchResults.map((user) => (
+            <div className="friend-search-row" key={user.id}>
+              <div className="friend-search-user">
+                <div className="friend-avatar lavender">
+                  {user.avatar_emoji || user.display_name[0].toUpperCase()}
+                </div>
+                <span>{user.display_name}</span>
+              </div>
+              <button
+                type="button"
+                onClick={async () => {
+                  setNameError('')
+                  setSuccessMessage('')
+
+                  const error = await onAddFriend(user.id)
+                  if (error) {
+                    setNameError(error)
+                    return
+                  }
+
+                  setSuccessMessage('Friend request sent successfully!')
+                  setTimeout(() => setSuccessMessage(''), 3000)
+                }}
+              >
+                Add friend
+              </button>
+            </div>
+          ))}
         </div>
-        <button
-          type="button"
-          onClick={async () => {
-            setNameError('')
-            setSuccessMessage('')
 
-            const error = await onAddFriend(user.id)
-            if (error) {
-              setNameError(error)
-              return
-            }
-
-            setSuccessMessage('Friend request sent successfully!')
-            setTimeout(() => setSuccessMessage(''), 3000)
-          }}
-        >
-          Add friend
-        </button>
+        {nameError && <small role="alert">{nameError}</small>}
       </div>
-    ))}
-  </div>
-
-  {nameError && <small role="alert">{nameError}</small>}
-</div>
 
 
       {friendRequests.length > 0 && (
-  <section className="party-invites">
-    <h4>Friend requests</h4>
-    {friendRequests.map((request) => (
-      <div className="friend-row" key={request.id}>
-        <span>{request.display_name}</span>
-        <button onClick={() => onRespondRequest(request.id, 'accepted')}>
-          Accept
-        </button>
-        <button onClick={() => onRespondRequest(request.id, 'rejected')}>
-          Reject
-        </button>
-      </div>
-    ))}
-  </section>
-)}
+        <section className="party-invites">
+          <h4>Friend requests</h4>
+          {friendRequests.map((request) => (
+            <div className="friend-row" key={request.id}>
+              <span>{request.display_name}</span>
+              <button onClick={() => onRespondRequest(request.id, 'accepted')}>
+                Accept
+              </button>
+              <button onClick={() => onRespondRequest(request.id, 'rejected')}>
+                Reject
+              </button>
+            </div>
+          ))}
+        </section>
+      )}
       <div className="friend-list">
         {friends.length === 0 && <p>No friends yet.</p>}
         {friends.map((f) => (
@@ -202,8 +217,8 @@ export default function MovieVerseFriendsPanel({
           <h4>Party members</h4>
           <ul aria-label="Party members">
             {roomGuests.map((guest) => <li key={guest}>{guest}</li>)}
-            {Array.from(accepted, (name) => <li key={name}>{name}</li>)}
-            {joined && <li>{playerName} (you)</li>}
+            {Array.from(accepted, (name) => <li key={name}>{name} {progress(friends.find(f => f.name === name)?.id)}</li>)}
+            {joined && <li>{playerName} (you) {progress(session?.profile.id)}</li>}
           </ul>
         </div>
         <button onClick={onToggleRoom} disabled={!joined && full}>

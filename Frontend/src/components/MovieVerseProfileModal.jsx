@@ -19,7 +19,7 @@ export default function MovieVerseProfileModal({
   onOpenAdmin,
 }) {
   return (
-    <aside id="profile-panel" className="friends-panel profile-panel" aria-labelledby="mv-profile-heading">
+    <aside id="profile-panel" className={'friends-panel profile-panel' + (signedIn ? ' profile-above-xp' : '')} aria-labelledby="mv-profile-heading">
       <button className="modal-close" onClick={onClose} aria-label="Close">
         <X size={18} />
       </button>

@@ -13,6 +13,7 @@ const communityRoutes = require('./routes/communityRoutes');
 const createFavoriteRoutes = require('./routes/favoriteRoutes');
 const { notFound, errorHandler } = require('./middleware/errorMiddleware');
 const { requireAuth } = require('./middleware/authMiddleware');
+const { getFriendsLeaderboard } = require('./controllers/xpController');
 
 const app = express();
 const port = process.env.PORT || 4000;
@@ -50,6 +51,7 @@ app.get('/api/health', async (_req, res, next) => {
 
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
+app.get('/api/leaderboards/xp', requireAuth, getFriendsLeaderboard);
 app.use('/api/movies', movieRoutes);
 app.use('/api/communities', communityRoutes);
 app.use('/api/friends', friendRoutes);
