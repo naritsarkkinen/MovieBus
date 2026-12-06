@@ -1,10 +1,14 @@
+
 const pool = require('../config/database');
 const tmdb = require('../services/tmdbService');
 
 function formatMovie(movie, genreNames) {
   const genres = movie.genres
     ? movie.genres.map(genre => genre.name)
-    : (movie.genre_ids || []).map(id => genreNames.get(id)).filter(Boolean);
+    : (movie.genre_ids || [])
+        .map(id => genreNames.get(id))
+        .filter(Boolean);
+
   return {
     id: movie.id,
     title: movie.title,
@@ -18,13 +22,20 @@ function formatMovie(movie, genreNames) {
 
 async function addRatings(movies) {
   if (!movies.length) return movies;
+
   const { rows } = await pool.query(
     `SELECT tmdb_id, ROUND(AVG(score)::numeric, 1) AS average_rating,
             COUNT(*)::int AS rating_count
-     FROM ratings WHERE tmdb_id = ANY($1::int[]) GROUP BY tmdb_id`,
+     FROM ratings
+     WHERE tmdb_id = ANY($1::int[])
+     GROUP BY tmdb_id`,
     [movies.map(movie => movie.id)]
   );
-  const summaries = new Map(rows.map(row => [row.tmdb_id, row]));
+
+  const summaries = new Map(
+    rows.map(row => [row.tmdb_id, row])
+  );
+
   return movies.map(movie => ({
     ...movie,
     average_rating: summaries.get(movie.id)?.average_rating ?? null,
@@ -32,27 +43,48 @@ async function addRatings(movies) {
   }));
 }
 
+
 async function getMovies(req, res, next) {
   try {
     const search = String(req.query.search || '').trim();
     const genre = String(req.query.genre || '').trim().toLowerCase();
+    const pageNumber = Math.max(
+      1,
+      Number.parseInt(req.query.page, 10) || 1
+    );
+
     const [page, catalogue] = await Promise.all([
-      search ? tmdb.searchMovies(search) : tmdb.getTrendingMovies(),
+      search
+        ? tmdb.searchMovies(search, pageNumber)
+        : tmdb.getTrendingMovies(pageNumber),
       tmdb.getMovieGenres()
     ]);
-    const names = new Map(catalogue.genres.map(item => [item.id, item.name]));
-    const movies = page.results.map(movie => formatMovie(movie, names))
-      .filter(movie => !genre || movie.genre.toLowerCase().split(', ').includes(genre));
+
+    const names = new Map(
+      catalogue.genres.map(item => [item.id, item.name])
+    );
+
+    const movies = page.results
+      .map(movie => formatMovie(movie, names))
+      .filter(movie =>
+        !genre || movie.genre.toLowerCase().split(', ').includes(genre)
+      );
+
     res.json(await addRatings(movies));
   } catch (error) {
     next(error);
   }
 }
 
+
 async function getMovieById(req, res, next) {
   try {
     const movie = await tmdb.getMovieDetails(req.params.id);
-    const [result] = await addRatings([formatMovie(movie, new Map())]);
+
+    const [result] = await addRatings([
+      formatMovie(movie, new Map())
+    ]);
+
     res.json(result);
   } catch (error) {
     next(error);
