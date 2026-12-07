@@ -105,7 +105,8 @@ export function placeSpawn(map, id) {
   return place ? { x: place.x, y: place.y } : null
 }
 
-// best rated third → Community, next third → Trending, rest → Discover
+// Keep the full TMDB feed in Trending. The other spaces are curated views of
+// that same feed, so browsing them never requires storing the movies locally.
 export function splitMovies(movies) {
   const perPlace = Math.max(1, Math.ceil(movies.length / 3))
   const community = [...movies]
@@ -113,7 +114,7 @@ export function splitMovies(movies) {
     .slice(0, perPlace)
   const rest = movies.filter((m) => !community.includes(m))
   return {
-    trending: rest.slice(0, perPlace),
+    trending: movies,
     discover: rest.slice(perPlace),
     community,
   }

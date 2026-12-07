@@ -16,8 +16,16 @@ async function request(path, params = {}) {
   return response.json();
 }
 
-const searchMovies = query => request('/search/movie', { query });
-const getTrendingMovies = () => request('/trending/movie/week');
+const searchMovies = (query, page = 1) => request('/search/movie', {
+  query,
+  page,
+  include_adult: false,
+  language: 'en-US'
+});
+const getTrendingMovies = (page = 1) => request('/trending/movie/week', {
+  page,
+  language: 'en-US'
+});
 const getMovieDetails = id => request('/movie/' + encodeURIComponent(id));
 const getMovieGenres = () => request('/genre/movie/list');
 

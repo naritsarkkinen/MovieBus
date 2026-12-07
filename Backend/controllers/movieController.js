@@ -65,6 +65,7 @@ async function getMovies(req, res, next) {
     );
 
     const movies = page.results
+      .slice(0, 20)
       .map(movie => formatMovie(movie, names))
       .filter(movie =>
         !genre || movie.genre.toLowerCase().split(', ').includes(genre)

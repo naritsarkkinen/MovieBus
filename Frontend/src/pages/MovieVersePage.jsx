@@ -62,8 +62,9 @@ function MovieVerseSession({ profile, toast, notify }) {
     profile.session,
     profile.expire
   )
-  const catalogue = useMovieCatalogue({ selectedId, notify })
-  const filters = useMovieFilters(catalogue.movies)
+  const [search, setSearch] = useState('')
+  const catalogue = useMovieCatalogue({ selectedId, search, notify })
+  const filters = useMovieFilters(search ? catalogue.searchResults : catalogue.movies)
   const watchlist = useWatchlist(notify)
   const favorites = useFavorites(profile.session, notify, profile.expire)
   const membership = useCommunityMembership(notify, friends.accepted.size)
@@ -86,6 +87,10 @@ function MovieVerseSession({ profile, toast, notify }) {
   })
 
   const { movies } = catalogue
+  const allMovies = useMemo(
+    () => [...movies, ...catalogue.searchResults.filter((movie) => !movies.some((item) => item.id === movie.id))],
+    [movies, catalogue.searchResults],
+  )
   const clubMovie = movies.find((movie) => String(movie.id) === clubMovieId)
   const thread = useSharedMovieThread(
     friends.panelOpen && membership.joined && clubMovie ? clubMovie.id : null,
@@ -107,7 +112,7 @@ function MovieVerseSession({ profile, toast, notify }) {
     desc: m.description || '',
     votes: '',
   }))
-  const selected = movies.find((m) => m.id === selectedId)
+  const selected = allMovies.find((m) => m.id === selectedId)
   || favoriteMovies.find((m) => m.id === selectedId)
   || (portalMovie?.id === selectedId ? portalMovie : null)
   const clubPortal = world.placeOpen && (
@@ -246,8 +251,8 @@ function MovieVerseSession({ profile, toast, notify }) {
         zones={zones}
         zone={world.zone}
         onZone={world.switchZone}
-        search={filters.search}
-        onSearch={filters.setSearch}
+        search={search}
+        onSearch={setSearch}
         searchResults={filters.filtered}
         onPickMovie={(movie) => setSelectedId(movie.id)}
         activeGenre={filters.activeGenre}

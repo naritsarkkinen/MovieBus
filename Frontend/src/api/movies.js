@@ -52,9 +52,15 @@ export function formatRating(rating) {
   return rating ?? 'New'
 }
 
-export async function loadMovies(baseUrl = API_URL) {
+export async function loadMovies(options = {}) {
+  const { search = '', page = 1, baseUrl = API_URL } =
+    typeof options === 'string' ? { baseUrl: options } : options
   try {
-    const rows = await apiRequest('/movies', { baseUrl })
+    const params = new URLSearchParams()
+    if (search.trim()) params.set('search', search.trim())
+    if (page > 1) params.set('page', String(page))
+    const query = params.toString()
+    const rows = await apiRequest('/movies' + (query ? '?' + query : ''), { baseUrl })
     if (!Array.isArray(rows)) throw new Error('Invalid movie catalogue')
     return { movies: rows.map(toMovie), source: 'live' }
   } catch (error) {
