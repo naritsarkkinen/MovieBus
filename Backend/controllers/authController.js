@@ -55,7 +55,7 @@ async function login(req, res, next) {
     }
 
     const result = await pool.query(
-      `SELECT id, display_name, email, password_hash, avatar_emoji, skin, created_at
+      `SELECT id, display_name, email, password_hash, avatar_emoji, skin, role, is_banned, created_at
        FROM users WHERE LOWER(email) = $1`,
       [email]
     );
@@ -64,6 +64,10 @@ async function login(req, res, next) {
     stage = 'AUTH_PASSWORD_VERIFY';
     if (!user || !user.password_hash || !(await bcrypt.compare(password, user.password_hash))) {
       return res.status(401).json({ error: 'Invalid email or password.' });
+    }
+
+    if (user.is_banned) {
+      return res.status(403).json({ error: 'This account has been banned.' });
     }
 
     delete user.password_hash;

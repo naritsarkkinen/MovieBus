@@ -22,12 +22,16 @@ async function requireAuth(req, res, next) {
     }
 
     const result = await pool.query(
-      'SELECT id, display_name, email, avatar_emoji, skin FROM users WHERE id = $1',
+      'SELECT id, display_name, email, avatar_emoji, skin, role, is_banned FROM users WHERE id = $1',
       [userId]
     );
 
     if (!result.rowCount) {
       return res.status(401).json({ error: 'User account no longer exists.' });
+    }
+
+    if (result.rows[0].is_banned) {
+      return res.status(403).json({ error: 'This account has been banned.' });
     }
 
     req.user = result.rows[0];

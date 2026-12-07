@@ -73,6 +73,7 @@ async function deleteMyReview(req, res, next) {
       'DELETE FROM reviews WHERE user_id = $1 AND tmdb_id = $2 AND id = $3',
       [req.user.id, movieId, reviewId]
     ));
+    if (!result.rowCount) return res.status(404).json({ error: 'Review not found.' });
     res.json(result);
   } catch (error) {
     next(error);
