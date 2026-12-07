@@ -14,7 +14,7 @@ async function requireActiveMember(clubId, userId) {
 }
 
 const messageSelect = `
-  SELECT m.id, m.club_id, m.user_id, m.body, m.created_at,
+  SELECT m.message_id AS id, m.club_id, m.user_id, m.content AS body, m.created_at,
          u.display_name, u.avatar_emoji
   FROM club_messages m
   JOIN users u ON u.id = m.user_id
@@ -26,7 +26,7 @@ async function list(req, res, next) {
     const { rows } = await pool.query(
       messageSelect + `
        WHERE m.club_id = $1
-       ORDER BY m.created_at DESC, m.id DESC
+       ORDER BY m.created_at DESC, m.message_id DESC
        LIMIT 100`,
       [req.params.id]
     );
@@ -47,13 +47,13 @@ async function create(req, res, next) {
   try {
     await requireActiveMember(req.params.id, req.user.id);
     const { rows: [{ id }] } = await pool.query(
-      `INSERT INTO club_messages (club_id, user_id, body)
+      `INSERT INTO club_messages (club_id, user_id, content)
        VALUES ($1, $2, $3)
-       RETURNING id`,
+       RETURNING message_id AS id`,
       [req.params.id, req.user.id, body]
     );
     const { rows: [message] } = await pool.query(
-      messageSelect + ' WHERE m.id = $1',
+      messageSelect + ' WHERE m.message_id = $1',
       [id]
     );
     res.status(201).json(message);

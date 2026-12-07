@@ -43,7 +43,6 @@ async function saveWithMovieXp(userId, movieId, save) {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    // Both actions share this movie lock so simultaneous friends' saves have a definite order.
     await client.query('SELECT pg_advisory_xact_lock($1::bigint)', [movieId]);
     const [before] = await loadScores(userId, false, client, movieId);
     const result = await save(client);

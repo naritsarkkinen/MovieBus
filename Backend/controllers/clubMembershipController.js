@@ -45,7 +45,6 @@ function fail(status, message) {
   throw Object.assign(new Error(message), { status });
 }
 
-// Serialize all capacity changes for a club behind its row lock.
 async function withLockedClub(id, action) {
   const db = await pool.connect();
   let rollbackError;
