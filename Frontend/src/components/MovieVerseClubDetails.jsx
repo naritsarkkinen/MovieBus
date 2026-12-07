@@ -1,8 +1,9 @@
 ﻿import { useCallback, useState } from 'react'
+import { useEffect } from 'react'
 import { ChevronRight, Film, LogOut, Pencil, Plus, Send, UserMinus } from 'lucide-react'
 import {
   deleteClub, eligibleFriends, inviteFriends, joinClub, leaveClub,
-  removeClubMember, renameClub,
+  getClubMessages, removeClubMember, renameClub, sendClubMessage,
 } from '../api/clubs'
 import { useClubData } from '../hooks/useClubData'
 import MovieVerseClubMovies from './MovieVerseClubMovies'
@@ -29,7 +30,7 @@ export default function MovieVerseClubDetails({ data: club, busy, token, act, re
         <>
           <ClubMembers club={club} busy={busy} token={token} act={act} reload={reload} onError={onError} />
           <SharedMovies movies={club.movies} movieFor={movieFor} onBrowse={() => setBrowsing(true)} />
-          <ClubMessagesPreview />
+          <ClubMessages clubId={club.club_id} token={token} onError={onError} />
           <footer className="club-footer">
             {owner ? (
               <ClubSettings club={club} token={token} busy={busy} act={act} reload={reload}
@@ -75,16 +76,70 @@ function SharedMovies({ movies, movieFor, onBrowse }) {
   )
 }
 
-function ClubMessagesPreview() {
+function ClubMessages({ clubId, token, onError }) {
+  const [messages, setMessages] = useState([])
+  const [body, setBody] = useState('')
+  const [loading, setLoading] = useState(true)
+  const [sending, setSending] = useState(false)
+
+  const loadMessages = useCallback(async (showError = true) => {
+    try {
+      const latest = await getClubMessages(clubId, token)
+      setMessages(latest)
+    } catch (error) {
+      if (showError) onError(error)
+    } finally {
+      setLoading(false)
+    }
+  }, [clubId, token, onError])
+
+  useEffect(() => {
+    loadMessages()
+    const timer = setInterval(() => loadMessages(false), 4000)
+    return () => clearInterval(timer)
+  }, [loadMessages])
+
+  async function send(event) {
+    event.preventDefault()
+    const text = body.trim()
+    if (!text || sending) return
+    setSending(true)
+    try {
+      const message = await sendClubMessage(clubId, text, token)
+      setMessages((current) => [...current, message])
+      setBody('')
+    } catch (error) {
+      onError(error)
+    } finally {
+      setSending(false)
+    }
+  }
+
   return (
     <section className="club-section">
-      <header><h3>Club messages</h3><span className="club-section-count">Preview</span></header>
+      <header><h3>Club messages</h3><span className="club-section-count">{messages.length}</span></header>
       <div className="club-message-preview">
-        <p>Club conversations will appear here.</p>
-        <div className="club-message-composer">
-          <input aria-label="Message" placeholder="Write a message" disabled />
-          <button type="button" aria-label="Send message" disabled><Send size={16} aria-hidden="true" /></button>
-        </div>
+        {loading && <p>Loading messages…</p>}
+        {!loading && !messages.length && <p>No messages yet. Start the conversation.</p>}
+        <ul className="club-message-list" aria-label="Club messages">
+          {messages.map((message) => (
+            <li key={message.id}>
+              <span className="club-message-avatar">{message.avatar_emoji || message.display_name.slice(0, 1)}</span>
+              <div>
+                <strong>{message.display_name}</strong>
+                <time dateTime={message.created_at}>{new Date(message.created_at).toLocaleString()}</time>
+                <p>{message.body}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <form className="club-message-composer" onSubmit={send}>
+          <input aria-label="Message" placeholder="Write a message" value={body}
+            onChange={(event) => setBody(event.target.value)} maxLength={1000} />
+          <button type="submit" aria-label="Send message" disabled={sending || !body.trim()}>
+            <Send size={16} aria-hidden="true" />
+          </button>
+        </form>
       </div>
     </section>
   )

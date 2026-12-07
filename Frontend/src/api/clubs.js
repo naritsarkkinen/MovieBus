@@ -26,3 +26,6 @@ export const getClubFeed = (token) => request('/feed', token)
 export const renameClub = (id, name, token) => request('/' + id, token, 'PATCH', { name })
 export const deleteClub = (id, token) => request('/' + id, token, 'DELETE')
 export const removeClubMember = (id, userId, token) => request('/' + id + '/members/' + userId, token, 'DELETE')
+export const getClubMessages = (id, token) => request('/' + id + '/messages', token)
+export const sendClubMessage = (id, body, token) =>
+  request('/' + id + '/messages', token, 'POST', { body })

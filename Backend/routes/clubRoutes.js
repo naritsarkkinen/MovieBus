@@ -3,6 +3,7 @@ const { requireAuth } = require('../middleware/authMiddleware');
 const { createClub } = require('../controllers/clubController');
 const clubs = require('../controllers/clubMembershipController');
 const content = require('../controllers/clubContentController');
+const messages = require('../controllers/clubMessageController');
 
 router.use(requireAuth);
 router.param('id', validateId);
@@ -24,6 +25,8 @@ router.get('/feed', content.feed);
 router.get('/invitations', clubs.invitations);
 router.patch('/invitations/:invitationId', clubs.respond);
 router.get('/:id', clubs.details);
+router.get('/:id/messages', messages.list);
+router.post('/:id/messages', messages.create);
 router.patch('/:id', clubs.rename);
 router.delete('/:id', clubs.removeClub);
 router.delete('/:id/members/:userId', clubs.removeMember);

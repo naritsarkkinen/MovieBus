@@ -375,6 +375,71 @@
   gap: 8px;
 }
 
+.club-message-list {
+  display: grid;
+  gap: 10px;
+  max-height: 260px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.club-message-list li {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 8px;
+  align-items: start;
+}
+
+.club-message-avatar {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #7553d5;
+  color: white;
+  font-size: 13px;
+}
+
+.club-message-list strong {
+  color: #e8e1ff;
+  margin-right: 8px;
+}
+
+.club-message-list time {
+  color: #827a9c;
+  font-size: 11px;
+}
+
+.club-message-list p {
+  margin: 3px 0 0;
+  color: #d3cde3;
+  overflow-wrap: anywhere;
+}
+
+.club-message-composer input {
+  min-width: 0;
+  flex: 1;
+  padding: 9px 10px;
+  border: 1px solid #ffffff25;
+  border-radius: 8px;
+  background: #090914;
+  color: white;
+  font: inherit;
+}
+
+.club-message-composer button {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  border: 0;
+  border-radius: 8px;
+  background: #7553d5;
+  color: white;
+}
+
 .club-footer {
   display: flex;
   justify-content: flex-end;
