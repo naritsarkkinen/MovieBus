@@ -35,9 +35,18 @@ import AdminDashboard from './AdminDashboard'
 export default function MovieVersePage() {
   const [toast, notify] = useToast()
   const [worldVersion, setWorldVersion] = useState(0)
-  const profile = useProfileEditor(notify, () => setWorldVersion((version) => version + 1))
+  const profile = useProfileEditor(notify, () =>
+    setWorldVersion((version) => version + 1),
+  )
   // Start a fresh world on sign-out so the next account cannot see local drafts or lists.
-  return <MovieVerseSession key={worldVersion} profile={profile} toast={toast} notify={notify} />
+  return (
+    <MovieVerseSession
+      key={worldVersion}
+      profile={profile}
+      toast={toast}
+      notify={notify}
+    />
+  )
 }
 
 function MovieVerseSession({ profile, toast, notify }) {
@@ -51,8 +60,8 @@ function MovieVerseSession({ profile, toast, notify }) {
   const [openClubId, setOpenClubId] = useState(null)
   const [sharingMovie, setSharingMovie] = useState(false)
   const [portalMovie, setPortalMovie] = useState(null)
-  const [clubMovieId, setClubMovieId] = useState(() =>
-    new URLSearchParams(window.location.search).get('clubMovie') || '',
+  const [clubMovieId, setClubMovieId] = useState(
+    () => new URLSearchParams(window.location.search).get('clubMovie') || '',
   )
   const [adminOpen, setAdminOpen] = useState(false)
 
@@ -60,11 +69,13 @@ function MovieVerseSession({ profile, toast, notify }) {
     notify,
     Boolean(clubMovieId),
     profile.session,
-    profile.expire
+    profile.expire,
   )
   const [search, setSearch] = useState('')
   const catalogue = useMovieCatalogue({ selectedId, search, notify })
-  const filters = useMovieFilters(search ? catalogue.searchResults : catalogue.movies)
+  const filters = useMovieFilters(
+    search ? catalogue.searchResults : catalogue.movies,
+  )
   const watchlist = useWatchlist(notify)
   const favorites = useFavorites(profile.session, notify, profile.expire)
   const membership = useCommunityMembership(notify, friends.accepted.size)
@@ -74,7 +85,10 @@ function MovieVerseSession({ profile, toast, notify }) {
     selectedId: catalogue.live ? selectedId : null,
     notify,
   })
-  const feedback = useMovieFeedback({ api, refreshMovie: catalogue.refreshMovie })
+  const feedback = useMovieFeedback({
+    api,
+    refreshMovie: catalogue.refreshMovie,
+  })
   const userReviews = usePartyUserReviews({
     session: profile.session,
     active: friends.panelOpen && membership.joined,
@@ -88,7 +102,12 @@ function MovieVerseSession({ profile, toast, notify }) {
 
   const { movies } = catalogue
   const allMovies = useMemo(
-    () => [...movies, ...catalogue.searchResults.filter((movie) => !movies.some((item) => item.id === movie.id))],
+    () => [
+      ...movies,
+      ...catalogue.searchResults.filter(
+        (movie) => !movies.some((item) => item.id === movie.id),
+      ),
+    ],
     [movies, catalogue.searchResults],
   )
   const clubMovie = movies.find((movie) => String(movie.id) === clubMovieId)
@@ -96,9 +115,11 @@ function MovieVerseSession({ profile, toast, notify }) {
     friends.panelOpen && membership.joined && clubMovie ? clubMovie.id : null,
     api.reviewRevision,
   )
-  
+
   const groups = useMemo(() => splitMovies(movies), [movies])
-  const stackMovies = (groups[world.zone] || []).filter((m) => filters.visibleIds.has(m.id))
+  const stackMovies = (groups[world.zone] || []).filter((m) =>
+    filters.visibleIds.has(m.id),
+  )
   const watchlistMovies = movies.filter((m) => watchlist.isSaved(m.id))
   const favoriteMovies = favorites.movies.map((m) => ({
     id: m.tmdb_id,
@@ -112,22 +133,41 @@ function MovieVerseSession({ profile, toast, notify }) {
     desc: m.description || '',
     votes: '',
   }))
-  const selected = allMovies.find((m) => m.id === selectedId)
-  || favoriteMovies.find((m) => m.id === selectedId)
-  || (portalMovie?.id === selectedId ? portalMovie : null)
-  const clubPortal = world.placeOpen && (
-    world.zone === 'communities' ? 'browse' : world.zone === 'community' ? 'feed' : null
-  )
+  const selected =
+    allMovies.find((m) => m.id === selectedId) ||
+    favoriteMovies.find((m) => m.id === selectedId) ||
+    (portalMovie?.id === selectedId ? portalMovie : null)
+  const clubPortal =
+    world.placeOpen &&
+    (world.zone === 'communities'
+      ? 'browse'
+      : world.zone === 'community'
+        ? 'feed'
+        : null)
   const clubMode = selected
-    ? (sharingMovie ? 'share' : null)
-    : (openClubId ? 'club' : clubPortal)
+    ? sharingMovie
+      ? 'share'
+      : null
+    : openClubId
+      ? 'club'
+      : clubPortal
   const clubsVisible = clubMode && !createClubOpen && !profile.draft
   const { expire } = profile
-  const handleClubError = useCallback((error) => {
-    if (error.status === 401) expire()
-  }, [expire])
+  const handleClubError = useCallback(
+    (error) => {
+      if (error.status === 401) expire()
+    },
+    [expire],
+  )
   const popupOpen = Boolean(
-    selected || friends.openFriend || profile.draft || catalogueOpen || leaderboardOpen || adminOpen || createClubOpen || clubMode
+    selected ||
+    friends.openFriend ||
+    profile.draft ||
+    catalogueOpen ||
+    leaderboardOpen ||
+    adminOpen ||
+    createClubOpen ||
+    clubMode,
   )
   const paused = popupOpen || world.placeOpen
   const { name, avatar, skin } = profile.profile
@@ -175,8 +215,7 @@ function MovieVerseSession({ profile, toast, notify }) {
         profile.expire()
         setCreateClubOpen(false)
         notify('Sign in to create a club')
-      }
-      else notify(error.message)
+      } else notify(error.message)
     } finally {
       creationInFlight.current = false
       setCreatingClub(false)
@@ -201,7 +240,12 @@ function MovieVerseSession({ profile, toast, notify }) {
   function closePanelsOnOutsideClick(event) {
     if (!profile.draft && !friends.panelOpen) return
     // Panel toggles handle their own click, including switching between panels.
-    if (event.target.closest('#profile-panel, #friends-panel, [aria-controls="profile-panel"], [aria-controls="friends-panel"]')) return
+    if (
+      event.target.closest(
+        '#profile-panel, #friends-panel, [aria-controls="profile-panel"], [aria-controls="friends-panel"]',
+      )
+    )
+      return
     if (profile.draft) profile.close()
     if (friends.panelOpen) friends.closePanel()
   }
@@ -227,7 +271,10 @@ function MovieVerseSession({ profile, toast, notify }) {
   }
 
   return (
-    <div className={'mv-shell' + (paused ? ' covered' : '')} onClickCapture={closePanelsOnOutsideClick}>
+    <div
+      className={'mv-shell' + (paused ? ' covered' : '')}
+      onClickCapture={closePanelsOnOutsideClick}
+    >
       <MovieVerseWorld
         mapId={world.mapId}
         zone={world.zone}
@@ -240,11 +287,25 @@ function MovieVerseSession({ profile, toast, notify }) {
         paused={paused}
         onOpenFriend={friends.showFriend}
       />
-      <div className={'walk-player-info mv-bottom-profile' + (profile.draft ? ' profile-open' : '')}>
+      <div
+        className={
+          'walk-player-info mv-bottom-profile' +
+          (profile.draft ? ' profile-open' : '')
+        }
+      >
         <div className="profile-slot" ref={setProfileSlot} />
-        <MovieVerseXpPanel session={profile.session} avatar={avatar} revision={api.xpRevision}
-          onProfile={toggleProfile} profileOpen={Boolean(profile.draft)}
-          onSignOut={profile.signOut} pending={profile.pending} />
+        <MovieVerseXpPanel
+          session={profile.session}
+          avatar={avatar}
+          revision={api.xpRevision}
+          onProfile={toggleProfile}
+          profileOpen={Boolean(profile.draft)}
+          onSignOut={profile.signOut}
+          pending={profile.pending}
+          onLevelUp={(level) =>
+            notify(`Level up! You are now level ${level}`, 'level-up')
+          }
+        />
       </div>
 
       <MovieVerseHud
@@ -310,7 +371,12 @@ function MovieVerseSession({ profile, toast, notify }) {
         </MovieVerseFriendsPanel>
       )}
 
-      {leaderboardOpen && <MovieVerseXpLeaderboard token={profile.session?.token} onClose={() => setLeaderboardOpen(false)} />}
+      {leaderboardOpen && (
+        <MovieVerseXpLeaderboard
+          token={profile.session?.token}
+          onClose={() => setLeaderboardOpen(false)}
+        />
+      )}
 
       {world.placeOpen && !clubPortal && (
         <MovieVersePlaceStack
@@ -350,10 +416,7 @@ function MovieVerseSession({ profile, toast, notify }) {
         profile={profile}
       />
       {adminOpen && (
-        <AdminDashboard
-          open={adminOpen}
-          onClose={() => setAdminOpen(false)}
-        />
+        <AdminDashboard open={adminOpen} onClose={() => setAdminOpen(false)} />
       )}
       {createClubOpen && (
         <MovieVerseCreateClub

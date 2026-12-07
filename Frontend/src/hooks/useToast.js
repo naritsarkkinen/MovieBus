@@ -6,7 +6,7 @@ export default function useToast(duration = 2300) {
 
   useEffect(() => {
     if (!toast) return undefined
-    const t = setTimeout(() => setToast(null), toast.kind === 'xp' ? 3500 : duration)
+    const t = setTimeout(() => setToast(null), toast.kind ? 3500 : duration)
     return () => clearTimeout(t)
   }, [toast, duration])
 
