@@ -1,4 +1,4 @@
-const pool = require('../config/database');
+import pool from '../config/database.js';
 
 async function loadScores(userId, includeFriends, client = pool, movieId = null) {
   const { rows } = await client.query(
@@ -57,4 +57,4 @@ async function saveWithMovieXp(userId, movieId, save) {
   }
 }
 
-module.exports = { loadScores, saveWithMovieXp };
+export { loadScores, saveWithMovieXp };

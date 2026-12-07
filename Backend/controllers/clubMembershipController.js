@@ -1,4 +1,4 @@
-const pool = require('../config/database');
+import pool from '../config/database.js';
 
 const clubSummary = `
   SELECT c.club_id, c.name, c.description, c.is_public,
@@ -212,4 +212,4 @@ async function respond(req, res) {
   res.json({ club_id: invitation.club_id });
 }
 
-module.exports = { list, mine, details, join, leave, eligible, invite, invitations, respond, rename, removeMember, removeClub };
+export { list, mine, details, join, leave, eligible, invite, invitations, respond, rename, removeMember, removeClub };

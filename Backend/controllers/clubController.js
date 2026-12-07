@@ -1,5 +1,5 @@
 
-const pool = require('../config/database');
+import pool from '../config/database.js';
 
 async function createClub(req, res, next) {
   const { name: rawName, description: rawDescription = '', max_members: maxMembers = 10 } = req.body ?? {};
@@ -49,4 +49,4 @@ async function createClub(req, res, next) {
   }
 }
 
-module.exports = { createClub };
+export { createClub };

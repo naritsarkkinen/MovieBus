@@ -1,9 +1,11 @@
-const router = require('express').Router();
-const { requireAuth } = require('../middleware/authMiddleware');
-const { createClub } = require('../controllers/clubController');
-const clubs = require('../controllers/clubMembershipController');
-const content = require('../controllers/clubContentController');
-const messages = require('../controllers/clubMessageController');
+import express from 'express';
+import { requireAuth } from '../middleware/authMiddleware.js';
+import { createClub } from '../controllers/clubController.js';
+import * as clubs from '../controllers/clubMembershipController.js';
+import * as content from '../controllers/clubContentController.js';
+import * as messages from '../controllers/clubMessageController.js';
+
+const router = express.Router();
 
 router.use(requireAuth);
 router.param('id', validateId);
@@ -37,4 +39,4 @@ router.post('/:id/invitations', clubs.invite);
 router.post('/:id/movies/:movieId', content.share);
 router.post('/:id/movies/:movieId/reviews', content.review);
 
-module.exports = router;
+export default router;

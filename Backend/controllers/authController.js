@@ -1,7 +1,7 @@
-const bcrypt = require('bcryptjs');
-const pool = require('../config/database');
-const generateToken = require('../utils/generateToken');
-const authFailure = require('../utils/authFailure');
+import bcrypt from 'bcryptjs';
+import pool from '../config/database.js';
+import generateToken from '../utils/generateToken.js';
+import authFailure from '../utils/authFailure.js';
 
 async function signup(req, res, next) {
   let stage = 'AUTH_PASSWORD_HASH';
@@ -82,4 +82,4 @@ function getMe(req, res) {
   res.json({ user: req.user });
 }
 
-module.exports = { signup, login, getMe };
+export { signup, login, getMe };

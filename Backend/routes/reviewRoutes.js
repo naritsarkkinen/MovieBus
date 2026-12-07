@@ -1,7 +1,9 @@
-const router = require('express').Router();
-const { requireAuth } = require('../middleware/authMiddleware');
-const { createMovieReview } = require('../controllers/reviewController');
+import express from 'express';
+import { requireAuth } from '../middleware/authMiddleware.js';
+import { createMovieReview } from '../controllers/reviewController.js';
+
+const router = express.Router();
 
 router.post('/movies/:movieId', requireAuth, createMovieReview);
 
-module.exports = router;
+export default router;

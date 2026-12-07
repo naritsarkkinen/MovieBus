@@ -1,4 +1,4 @@
-const pool = require('../config/database');
+import pool from '../config/database.js';
 
 async function getUserById(req, res, next) {
   try {
@@ -46,4 +46,4 @@ async function updateProfile(req, res, next) {
   }
 }
 
-module.exports = { getUserById, updateProfile };
+export { getUserById, updateProfile };

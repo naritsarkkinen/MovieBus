@@ -18,4 +18,4 @@ function errorHandler(error, req, res, next) {
   });
 }
 
-module.exports = { notFound, errorHandler };
+export { notFound, errorHandler };

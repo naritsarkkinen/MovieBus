@@ -29,4 +29,4 @@ const getTrendingMovies = (page = 1) => request('/trending/movie/week', {
 const getMovieDetails = id => request('/movie/' + encodeURIComponent(id));
 const getMovieGenres = () => request('/genre/movie/list');
 
-module.exports = { searchMovies, getTrendingMovies, getMovieDetails, getMovieGenres };
+export { searchMovies, getTrendingMovies, getMovieDetails, getMovieGenres };

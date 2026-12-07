@@ -1,7 +1,7 @@
-const pool = require('../config/database');
-const { saveWithMovieXp } = require('../services/xpService');
+import pool from '../config/database.js';
+import { saveWithMovieXp } from '../services/xpService.js';
 
-const tmdb = require('../services/tmdbService');
+import * as tmdb from '../services/tmdbService.js';
 
 async function getMovieReviews(req, res, next) {
   try {
@@ -79,4 +79,4 @@ async function deleteMyReview(req, res, next) {
   }
 }
 
-module.exports = { getMovieReviews, getUserReviews, createMovieReview, deleteMyReview };
+export { getMovieReviews, getUserReviews, createMovieReview, deleteMyReview };

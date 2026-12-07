@@ -14,4 +14,4 @@ function authFailure(code, cause) {
   return error;
 }
 
-module.exports = authFailure;
+export default authFailure;

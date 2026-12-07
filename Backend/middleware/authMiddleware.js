@@ -1,5 +1,5 @@
-const jwt = require('jsonwebtoken');
-const pool = require('../config/database');
+import jwt from 'jsonwebtoken';
+import pool from '../config/database.js';
 
 async function requireAuth(req, res, next) {
   const header = req.headers.authorization || '';
@@ -40,4 +40,4 @@ async function requireAuth(req, res, next) {
   }
 }
 
-module.exports = { requireAuth };
+export { requireAuth };

@@ -1,9 +1,11 @@
-const router = require('express').Router();
+import express from 'express';
 
-const { getMovies, getMovieById } = require('../controllers/movieController');
-const { getMovieReviews, createMovieReview, deleteMyReview } = require('../controllers/reviewController');
-const { saveRating, getMyRating, deleteMyRating } = require('../controllers/ratingController');
-const { requireAuth } = require('../middleware/authMiddleware');
+import { getMovies, getMovieById } from '../controllers/movieController.js';
+import { getMovieReviews, createMovieReview, deleteMyReview } from '../controllers/reviewController.js';
+import { saveRating, getMyRating, deleteMyRating } from '../controllers/ratingController.js';
+import { requireAuth } from '../middleware/authMiddleware.js';
+
+const router = express.Router();
 
 function validateId(req, res, next, value, param) {
   if (!/^[1-9]\d*$/.test(value) || Number(value) > 2147483647) {
@@ -28,4 +30,4 @@ router.post('/:movieId/ratings', requireAuth, saveRating);
 router.get('/:movieId/ratings/me', requireAuth, getMyRating);
 router.delete('/:movieId/ratings/me', requireAuth, deleteMyRating);
 
-module.exports = router;
+export default router;

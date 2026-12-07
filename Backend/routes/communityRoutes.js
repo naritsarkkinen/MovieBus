@@ -1,8 +1,10 @@
-const router = require('express').Router();
-const { requireAuth } = require('../middleware/authMiddleware');
-const { getCommunities, createCommunity } = require('../controllers/communityController');
+import express from 'express';
+import { requireAuth } from '../middleware/authMiddleware.js';
+import { getCommunities, createCommunity } from '../controllers/communityController.js';
+
+const router = express.Router();
 
 router.get('/', getCommunities);
 router.post('/', requireAuth, createCommunity);
 
-module.exports = router;
+export default router;

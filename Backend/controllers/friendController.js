@@ -1,10 +1,10 @@
 
-const db = require('../config/database')
+import db from '../config/database.js'
 
 const wrap = fn => (req, res, next) =>
   Promise.resolve().then(() => fn(req, res)).catch(next)
 
-exports.search = wrap(async (req, res) => {
+export const search = wrap(async (req, res) => {
   const q = String(req.query.q || '').trim()
   if (q.length < 2) return res.json([])
   const { rows } = await db.query(
@@ -15,7 +15,7 @@ exports.search = wrap(async (req, res) => {
   res.json(rows)
 })
 
-exports.list = wrap(async (req, res) => {
+export const list = wrap(async (req, res) => {
   const { rows } = await db.query(
     `SELECT u.id, u.display_name, u.avatar_emoji FROM friendships f
      JOIN users u ON u.id = CASE WHEN f.user1_id = $1
@@ -26,7 +26,7 @@ exports.list = wrap(async (req, res) => {
   res.json(rows)
 })
 
-exports.requests = wrap(async (req, res) => {
+export const requests = wrap(async (req, res) => {
   const { rows } = await db.query(
     `SELECT r.id, r.sender_id, r.receiver_id, u.display_name
      FROM friend_requests r JOIN users u
@@ -42,7 +42,7 @@ exports.requests = wrap(async (req, res) => {
   })
 })
 
-exports.sendRequest = wrap(async (req, res) => {
+export const sendRequest = wrap(async (req, res) => {
   const id = Number(req.body?.receiver_id)
   if (!Number.isInteger(id) || id < 1 || id > 2147483647 || id === req.user.id)
     return res.status(400).json({ error: 'Invalid user' })
@@ -66,7 +66,7 @@ exports.sendRequest = wrap(async (req, res) => {
   res.status(201).json({ id: rows[0].id })
 })
 
-exports.respond = wrap(async (req, res) => {
+export const respond = wrap(async (req, res) => {
   const status = req.body?.status
   const id = Number(req.params.id)
   if (!Number.isInteger(id) || id < 1 || id > 2147483647 ||
@@ -113,7 +113,7 @@ exports.respond = wrap(async (req, res) => {
   }
 })
 
-exports.remove = wrap(async (req, res) => {
+export const remove = wrap(async (req, res) => {
   const id = Number(req.params.id)
   if (!Number.isInteger(id) || id < 1 || id > 2147483647)
     return res.status(400).json({ error: 'Invalid user' })

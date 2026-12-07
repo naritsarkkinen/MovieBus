@@ -1,6 +1,6 @@
-const { saveWithMovieXp } = require('../services/xpService');
-const pool = require('../config/database');
-const tmdb = require('../services/tmdbService');
+import { saveWithMovieXp } from '../services/xpService.js';
+import pool from '../config/database.js';
+import * as tmdb from '../services/tmdbService.js';
 
 async function saveRating(req, res, next) {
   const score = Number(req.body?.score);
@@ -53,4 +53,4 @@ async function deleteMyRating(req, res, next) {
   }
 }
 
-module.exports = { saveRating, getMyRating, deleteMyRating };
+export { saveRating, getMyRating, deleteMyRating };

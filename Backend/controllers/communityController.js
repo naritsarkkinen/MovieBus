@@ -1,4 +1,4 @@
-const pool = require('../config/database');
+import pool from '../config/database.js';
 
 async function getCommunities(_req, res, next) {
   try {
@@ -34,4 +34,4 @@ async function createCommunity(req, res, next) {
   }
 }
 
-module.exports = { getCommunities, createCommunity };
+export { getCommunities, createCommunity };

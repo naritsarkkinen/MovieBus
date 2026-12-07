@@ -1,5 +1,5 @@
-const pool = require('../config/database');
-const tmdb = require('../services/tmdbService');
+import pool from '../config/database.js';
+import * as tmdb from '../services/tmdbService.js';
 
 const activeMember = (userParam) => `EXISTS (SELECT 1 FROM club_members
   WHERE club_id = $1 AND user_id = ${userParam} AND membership_status = 'active')`;
@@ -77,5 +77,5 @@ async function feed(req, res) {
   res.json(rows);
 }
 
-module.exports = { share, review, feed };
+export { share, review, feed };
 

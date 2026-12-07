@@ -1,4 +1,4 @@
-const pool = require('../config/database');
+import pool from '../config/database.js';
 
 const MAX_MESSAGE_LENGTH = 1000;
 
@@ -62,4 +62,4 @@ async function create(req, res, next) {
   }
 }
 
-module.exports = { list, create };
+export { list, create };

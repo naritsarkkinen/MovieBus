@@ -1,4 +1,4 @@
-const jwt = require('jsonwebtoken');
+import jwt from 'jsonwebtoken';
 
 function generateToken(user) {
   if (!process.env.JWT_SECRET) {
@@ -12,4 +12,4 @@ function generateToken(user) {
   );
 }
 
-module.exports = generateToken;
+export default generateToken;

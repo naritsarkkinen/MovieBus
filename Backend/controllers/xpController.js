@@ -1,4 +1,4 @@
-const { loadScores } = require('../services/xpService');
+import { loadScores } from '../services/xpService.js';
 
 async function getMyXp(req, res, next) {
   try {
@@ -17,4 +17,4 @@ async function getFriendsLeaderboard(req, res, next) {
   }
 }
 
-module.exports = { getMyXp, getFriendsLeaderboard };
+export { getMyXp, getFriendsLeaderboard };

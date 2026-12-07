@@ -1,6 +1,6 @@
 
-const pool = require('../config/database');
-const tmdb = require('../services/tmdbService');
+import pool from '../config/database.js';
+import * as tmdb from '../services/tmdbService.js';
 
 function formatMovie(movie, genreNames) {
   const genres = movie.genres
@@ -92,4 +92,4 @@ async function getMovieById(req, res, next) {
   }
 }
 
-module.exports = { getMovies, getMovieById };
+export { getMovies, getMovieById };

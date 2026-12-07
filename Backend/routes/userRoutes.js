@@ -1,9 +1,11 @@
-const router = require('express').Router();
-const { requireAuth } = require('../middleware/authMiddleware');
-const { getUserById, updateProfile } = require('../controllers/userController');
-const { getUserReviews } = require('../controllers/reviewController');
+import express from 'express';
+import { requireAuth } from '../middleware/authMiddleware.js';
+import { getUserById, updateProfile } from '../controllers/userController.js';
+import { getUserReviews } from '../controllers/reviewController.js';
 
-const { getMyXp } = require('../controllers/xpController');
+import { getMyXp } from '../controllers/xpController.js';
+
+const router = express.Router();
 
 router.get('/me/xp', requireAuth, getMyXp);
 router.get('/:id', getUserById);
@@ -19,4 +21,4 @@ router.get('/:id/reviews', requireAuth, onlyOwnProfile, getUserReviews);
 router.patch('/:id', requireAuth, onlyOwnProfile, updateProfile);
 router.patch('/:id/avatar', requireAuth, onlyOwnProfile, updateProfile);
 
-module.exports = router;
+export default router;

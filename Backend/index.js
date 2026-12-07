@@ -1,20 +1,20 @@
 
-require('dotenv').config();
+import 'dotenv/config';
 
-const express = require('express');
-const cors = require('cors');
-const pool = require('./config/database');
+import express from 'express';
+import cors from 'cors';
+import pool from './config/database.js';
 
-const authRoutes = require('./routes/authRoutes');
-const userRoutes = require('./routes/userRoutes');
-const friendRoutes = require('./routes/friendRoutes');
-const movieRoutes = require('./routes/movieRoutes');
-const communityRoutes = require('./routes/communityRoutes');
-const clubRoutes = require('./routes/clubRoutes');
-const createFavoriteRoutes = require('./routes/favoriteRoutes');
-const { notFound, errorHandler } = require('./middleware/errorMiddleware');
-const { requireAuth } = require('./middleware/authMiddleware');
-const { getFriendsLeaderboard } = require('./controllers/xpController');
+import authRoutes from './routes/authRoutes.js';
+import userRoutes from './routes/userRoutes.js';
+import friendRoutes from './routes/friendRoutes.js';
+import movieRoutes from './routes/movieRoutes.js';
+import communityRoutes from './routes/communityRoutes.js';
+import clubRoutes from './routes/clubRoutes.js';
+import createFavoriteRoutes from './routes/favoriteRoutes.js';
+import { notFound, errorHandler } from './middleware/errorMiddleware.js';
+import { requireAuth } from './middleware/authMiddleware.js';
+import { getFriendsLeaderboard } from './controllers/xpController.js';
 
 const app = express();
 const port = process.env.PORT || 4000;

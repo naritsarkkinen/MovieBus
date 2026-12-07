@@ -1,5 +1,5 @@
 
-const express = require("express");
+import express from 'express';
 
 const TMDB_API = "https://api.themoviedb.org/3";
 const TMDB_IMAGE = "https://image.tmdb.org/t/p/w500";
@@ -159,4 +159,4 @@ function createFavoriteRoutes(pool, requireAuth) {
   return router;
 }
 
-module.exports = createFavoriteRoutes;
+export default createFavoriteRoutes;
