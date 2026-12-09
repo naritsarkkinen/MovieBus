@@ -1,15 +1,6 @@
 import { useState } from 'react'
-import useXpData from '../hooks/useXpData'
-import { loadXpLeaderboard } from '../api/xpLeaderboard'
-import { levelForXp } from '../data/xp'
-import { MoveUpRight, Radio, UserMinus, UserPlus, X } from 'lucide-react'
-import { ROOM_CAPACITY, roomGuests, roomOccupancy } from '../data/MovieVerseData'
-import MovieVersePartyReviews from './MovieVersePartyReviews'
-
-async function loadMemberScores(token) {
-  const { rows } = await loadXpLeaderboard({ token })
-  return new Map(rows.map(row => [row.id, row.xp]))
-}
+import { UserMinus, UserPlus, X } from 'lucide-react'
+import { ROOM_CAPACITY, roomOccupancy } from '../data/MovieVerseData'
 
 function RecipientInvitation({ friend, full, onRespond }) {
   const [expanded, setExpanded] = useState(false)
@@ -47,10 +38,7 @@ export default function MovieVerseFriendsPanel({
   accepted,
   declined,
   joined,
-  playerName,
-  session,
-  xpRevision,
-  userReviews,
+  linkedReview,
   children,
   onClose,
   onInvite,
@@ -65,15 +53,6 @@ export default function MovieVerseFriendsPanel({
   const occupancy = roomOccupancy(accepted.size, joined)
   const full = occupancy >= ROOM_CAPACITY
   const [successMessage, setSuccessMessage] = useState('')
-  const token = session?.token
-  const scores = useXpData(token, loadMemberScores, xpRevision, accepted)
-
-  function progress(id) {
-    if (!id || !token) return null
-    if (scores === undefined) return <small>Loading XP…</small>
-    const xp = scores?.get(Number(id))
-    return <small>{xp === undefined ? 'XP unavailable' : `Level ${levelForXp(xp)} · ${xp} XP`}</small>
-  }
   return (
     <aside id="friends-panel" className="friends-panel">
       <div className="friends-head">
@@ -204,51 +183,12 @@ export default function MovieVerseFriendsPanel({
           </div>
         ))}
       </div>
-      <div className="room-card">
-        <div className="room-art">✦</div>
-        <div>
-          <span className="eyebrow">FRIEND ROOM</span>
-          <b>Friday Film Club</b>
-          <small>
-            {occupancy} / {ROOM_CAPACITY} explorers inside
-          </small>
-        </div>
-        <div className="room-roster">
-          <h4>Party members</h4>
-          <ul aria-label="Party members">
-            {roomGuests.map((guest) => <li key={guest}>{guest}</li>)}
-            {Array.from(accepted, (name) => <li key={name}>{name} {progress(friends.find(f => f.name === name)?.id)}</li>)}
-            {joined && <li>{playerName} (you) {progress(session?.profile.id)}</li>}
-          </ul>
-        </div>
+      {(linkedReview || invitesOpen || joined) && (
         <button onClick={onToggleRoom} disabled={!joined && full}>
-          {joined ? 'Leave' : 'Join'} <MoveUpRight size={12} />
+          {joined ? 'Leave shared review' : 'Join shared review'}
         </button>
-      </div>
+      )}
       {joined && children}
-      <MovieVersePartyReviews
-        friends={friends}
-        accepted={accepted}
-        joined={joined}
-        playerName={playerName}
-        userReviews={userReviews}
-      />
-      <div className="activity">
-        <div className="eyebrow">RECENT ACTIVITY</div>
-        <p>
-          <span className="activity-dot" /> <b>Mila</b> rated{' '}
-          <b>Dune: Part Two</b>
-        </p>
-        <small>12 minutes ago</small>
-        <p>
-          <span className="activity-dot purple" /> <b>Alex</b> joined the
-          universe
-        </p>
-        <small>34 minutes ago</small>
-      </div>
-      <div className="friends-note">
-        <Radio size={14} /> Friends presence is simulated in this demo.
-      </div>
     </aside>
   )
 }

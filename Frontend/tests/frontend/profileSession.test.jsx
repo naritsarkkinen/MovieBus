@@ -43,7 +43,10 @@ async function login() {
     token, user: { id: 1, display_name: 'Salah' },
   })))
   reload()
+  act(() => editor.open())
+  expect(container.querySelector('.account-form')).not.toBeNull()
   await act(async () => editor.signIn('login', { email: 'test@example.com', password: 'example' }))
+  expect(container.querySelector('#profile-panel')).toBeNull()
   return { token, exp }
 }
 

@@ -109,26 +109,10 @@ function click(selector) {
   act(() => button.click())
 }
 
-it('shows actual XP for joined accounts, including zero, without ranking demo guests', async () => {
-  vi.stubGlobal('fetch', vi.fn(async () => Response.json([
-    { user_id: 7, display_name: 'Robin', total_xp: 0 },
-    { user_id: 8, display_name: 'Mila', total_xp: 24 },
-    { user_id: 9, display_name: 'Other', total_xp: 60 },
-  ])))
-  await act(async () => root.render(<MovieVerseFriendsPanel
-    session={{ token: 'test', profile: { id: 7 } }} playerName="Robin" joined
-    friends={[{ id: 8, name: 'Mila' }]} invited={new Set()} accepted={new Set(['Mila'])}
-    declined={new Set()} />))
-  expect(members()).toContain('Mila Level 3 · 24 XP')
-  expect(members()).toContain('Robin (you) Level 1 · 0 XP')
-  expect(members()).toContain('Guest 1')
-  expect(members().join(' ')).not.toContain('Other')
+it('shows friends without the demo room, reviews or activity feed', () => {
+  expect(container.querySelector('.friend-list').textContent).toContain('Mila')
+  expect(container.querySelector('.room-card, .party-reviews, .activity, .friends-note')).toBeNull()
 })
-
-function members() {
-  return [...container.querySelectorAll('ul[aria-label="Party members"] li')]
-    .map(row => row.textContent.trim())
-}
 
 function inviteMila() {
   click('.invite-button')
@@ -155,43 +139,25 @@ it('sends a party invitation without adding the guest to the room', () => {
   expect(send.disabled).toBe(true)
   expect(send.textContent).toBe('Invitation sent')
   expect(container.querySelector('.friend-list').textContent).toContain('Invitation pending')
-  expect(members()).not.toContain('Mila')
-  expect(members()).toHaveLength(2)
 })
 
 it('adds an invited friend to the room after acceptance', () => {
   respondToMila('Accept')
 
-  expect(members()).toContain('Mila')
-  expect(members()).toHaveLength(3)
-  expect(container.querySelector('.room-card small').textContent)
-    .toContain('3 / 6')
+  expect(container.querySelector('.friend-list').textContent).toContain('In Friday Film Club')
 
   click('[aria-label="Remove Mila"]')
-  expect(members()).not.toContain('Mila')
-  expect(members()).toHaveLength(2)
 })
 
 it('allows another invitation after rejection', () => {
   respondToMila('Decline')
 
-  expect(members()).not.toContain('Mila')
 
   const send = container.querySelector('[aria-label="Invite Mila to Friday Film Club"]')
   expect(send.disabled).toBe(false)
 
   act(() => send.click())
   expect(send.disabled).toBe(true)
-})
-
-it('shows the current player only while inside the room', () => {
-  const initial = members()
-
-  click('.room-card button')
-  expect(members()).toContain('Robin (you)')
-
-  click('.room-card button')
-  expect(members()).toEqual(initial)
 })
 
 it('shows user search results and successful friend request feedback', async () => {

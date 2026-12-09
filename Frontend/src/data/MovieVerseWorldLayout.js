@@ -60,16 +60,15 @@ export const maps = {
     spawn: { x: 900, y: 660 },
     sign: {
       x: 900,
-      y: 380,
+      y: 660,
       eyebrow: 'CLUBS & YOU',
       title: 'Your dimension.',
       sub: 'Only your own stuff lives here',
     },
     places: [
-      { id: 'watchlist', x: 480, y: 420, label: 'Watchlist', icon: '♥' },
-      { id: 'communities', x: 1320, y: 420, label: 'Communities', icon: '☰' },
-      { id: 'favorites', x: 480, y: 920, label: 'Favorites', icon: '♥' },
-      { id: 'room', x: 1320, y: 920, label: 'Friday Film Club', icon: '◎' },
+      { id: 'watchlist', x: 900, y: 295, label: 'Watchlist', icon: '♥' },
+      { id: 'communities', x: 1356, y: 660, label: 'Clubs', icon: '☰' },
+      { id: 'favorites', x: 444, y: 660, label: 'Favorites', icon: '♥' },
       {
         id: 'hub',
         x: 900,

@@ -3,7 +3,6 @@ import './MovieVersePage.css'
 import { zones } from '../data/MovieVerseData'
 import { splitMovies } from '../data/MovieVerseWorldLayout'
 import useMovieVerseApi from '../hooks/useMovieVerseApi'
-import usePartyUserReviews from '../hooks/usePartyUserReviews'
 import useSharedMovieThread from '../hooks/useSharedMovieThread'
 import useToast from '../hooks/useToast'
 import useEscapeKey from '../hooks/useEscapeKey'
@@ -88,11 +87,6 @@ function MovieVerseSession({ profile, toast, notify }) {
   const feedback = useMovieFeedback({
     api,
     refreshMovie: catalogue.refreshMovie,
-  })
-  const userReviews = usePartyUserReviews({
-    session: profile.session,
-    active: friends.panelOpen && membership.joined,
-    revision: api.reviewRevision,
   })
   const world = useWorldNavigation({
     onStudio: profile.open,
@@ -347,10 +341,7 @@ function MovieVerseSession({ profile, toast, notify }) {
           accepted={friends.accepted}
           declined={friends.declined}
           joined={membership.joined}
-          playerName={name}
-          session={profile.session}
-          xpRevision={api.xpRevision}
-          userReviews={userReviews}
+          linkedReview={Boolean(clubMovieId)}
           onClose={friends.closePanel}
           onInvite={friends.invite}
           onRespondToInvite={friends.respondToInvite}
