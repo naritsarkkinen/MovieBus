@@ -7,7 +7,7 @@ import {
 
 export default function AdminTable({
   reviews = [],
-  setReviews,
+  onDelete,
   search = "",
   setSearch,
   loading = false,
@@ -17,6 +17,9 @@ export default function AdminTable({
   const [selected, setSelected] = useState(null);
   const [message, setMessage] = useState("");
 
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
+
   const query = search.trim().toLowerCase();
   const filtered = reviews.filter((review) =>
     [review.name, review.movie, review.detail].some((value) =>
@@ -24,15 +27,19 @@ export default function AdminTable({
     )
   );
 
-  function deleteReview() {
-    if (!selected) return;
-
-    setReviews((current) =>
-      current.filter((review) => review.id !== selected.id)
-    );
-
-    setMessage(`Review by ${selected.name} deleted successfully.`);
-    setSelected(null);
+  async function deleteReview() {
+    if (!selected || deleting) return;
+    setDeleting(true);
+    setDeleteError("");
+    try {
+      await onDelete(selected);
+      setMessage(`Review by ${selected.name} deleted successfully.`);
+      setSelected(null);
+    } catch (problem) {
+      setDeleteError(problem.message);
+    } finally {
+      setDeleting(false);
+    }
   }
 
   return (
@@ -75,7 +82,7 @@ export default function AdminTable({
       ) : error ? (
         <div className="adm-empty" role="alert">
           <AlertCircle size={27} />
-          <p>Could not load reviews.</p>
+          <p>{error}</p>
           {onRetry && (
             <button type="button" className="adm-action" onClick={onRetry}>
               Retry
@@ -85,7 +92,7 @@ export default function AdminTable({
       ) : (
         <div className="adm-review-list">
           {filtered.map((review) => (
-            <article className="adm-review-card" key={review.id}>
+            <article className="adm-review-card" key={review.source + "-" + review.id}>
               <div className="adm-review-top">
                 <div className="adm-record">
                   <span className="adm-avatar">
@@ -100,6 +107,7 @@ export default function AdminTable({
                 <button type="button" className="adm-delete"
                   onClick={() => {
                     setMessage("");
+                    setDeleteError("");
                     setSelected(review);
                   }}
                   aria-label={`Delete review by ${review.name}`}>
@@ -132,7 +140,6 @@ export default function AdminTable({
 
       <footer className="adm-panel-foot">
         <span>Showing {filtered.length} of {reviews.length} reviews</span>
-        <span>Demo data · No database changes</span>
       </footer>
 
       {selected && (
@@ -142,7 +149,7 @@ export default function AdminTable({
             aria-describedby="delete-review-description">
 
             <button type="button" className="adm-confirm-close"
-              onClick={() => setSelected(null)} aria-label="Cancel deletion">
+              disabled={deleting} onClick={() => setSelected(null)} aria-label="Cancel deletion">
               <X size={18} />
             </button>
 
@@ -155,16 +162,16 @@ export default function AdminTable({
               Remove <strong>{selected.name}</strong>'s review of{" "}
               <strong>{selected.movie}</strong>?
             </p>
-            <small>Demo only. No real review will be deleted.</small>
+            {deleteError && <p role="alert">{deleteError}</p>}
 
             <div className="adm-confirm-actions">
               <button type="button" className="adm-confirm-cancel"
-                onClick={() => setSelected(null)}>
+                disabled={deleting} onClick={() => setSelected(null)}>
                 Cancel
               </button>
 
               <button type="button" className="adm-confirm-delete"
-                onClick={deleteReview}>
+                disabled={deleting} onClick={deleteReview}>
                 <Trash2 size={15} /> Delete review
               </button>
             </div>

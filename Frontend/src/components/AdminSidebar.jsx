@@ -29,9 +29,6 @@ export default function AdminSidebar({ tab, setTab, data }) {
         ))}
       </nav>
 
-      <div className="adm-sidebar-bottom">
-        ● Demo environment
-      </div>
     </aside>
   );
 }

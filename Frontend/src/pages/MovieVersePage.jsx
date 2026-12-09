@@ -407,7 +407,7 @@ function MovieVerseSession({ profile, toast, notify }) {
         profile={profile}
       />
       {adminOpen && (
-        <AdminDashboard open={adminOpen} onClose={() => setAdminOpen(false)} />
+        <AdminDashboard token={profile.session?.token} open={adminOpen} onClose={() => setAdminOpen(false)} />
       )}
       {createClubOpen && (
         <MovieVerseCreateClub
