@@ -5,7 +5,7 @@ const GUEST = { name: 'Guest', skin: 'violet', avatar: '🧑🏽‍🚀' }
 
 const SESSION_KEY = 'moviebus.session'
 
-function readSession() {
+export function readSession() {
   try {
     const account = JSON.parse(window.sessionStorage.getItem(SESSION_KEY))
     if (!account?.profile?.id || typeof account.token !== 'string') return null
