@@ -39,8 +39,8 @@ describe('placeAt', () => {
   })
 
   it('looks only at the places of the given map', () => {
-    expect(placeAt(maps.clubs, 480, 420).id).toBe('watchlist')
-    expect(placeAt(maps.hub, 480, 420)).toBeNull()
+    expect(placeAt(maps.clubs, 900, 295).id).toBe('watchlist')
+    expect(placeAt(maps.hub, 900, 295)).toBeNull()
   })
 
   it('nobody arrives standing on a place (that would open it at once)', () => {

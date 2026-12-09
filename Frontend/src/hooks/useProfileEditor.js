@@ -54,7 +54,7 @@ export default function useProfileEditor(notify, onSignOut) {
     return withPending(async () => {
       const account = await authenticate(mode, credentials)
       setSession(account)
-      setDraft(account.profile)
+      setDraft(mode === 'login' ? null : account.profile)
     })
   }
 

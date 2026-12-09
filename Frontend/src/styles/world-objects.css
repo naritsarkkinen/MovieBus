@@ -17,6 +17,10 @@
   gap: 8px;
   text-align: center;
 }
+.map-clubs .walk-sign {
+  transform: translate(-50%, -50%) scale(0.9);
+  background: linear-gradient(160deg, #241a47c2, #120f26c2);
+}
 .walk-sign b {
   font: 600 28px/1.05 'Space Grotesk';
   letter-spacing: -0.8px;
