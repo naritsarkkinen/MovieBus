@@ -1,6 +1,6 @@
 import express from 'express';
 
-import { getMovies, getMovieById } from '../controllers/movieController.js';
+import { getMovies, getMovieById, searchActors } from '../controllers/movieController.js';
 import { getMovieReviews, createMovieReview, deleteMyReview } from '../controllers/reviewController.js';
 import { saveRating, getMyRating, deleteMyRating } from '../controllers/ratingController.js';
 import { requireAuth } from '../middleware/authMiddleware.js';
@@ -20,6 +20,7 @@ router.param('movieId', validateId);
 router.param('reviewId', validateId);
 
 router.get('/', getMovies);
+router.get('/actors/search', searchActors);
 router.get('/:id', getMovieById);
 
 router.get('/:movieId/reviews', getMovieReviews);

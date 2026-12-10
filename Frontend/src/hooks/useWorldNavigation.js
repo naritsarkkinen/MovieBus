@@ -7,12 +7,18 @@ export default function useWorldNavigation({ onStudio, onRoom, onZoneSwitch }) {
   const [mapId, setMapId] = useState('hub')
   const [placeOpen, setPlaceOpen] = useState(false)
 
+  function resetMovieSearch() {
+    onZoneSwitch?.()
+  }
+
   function goToMap(id) {
+    resetMovieSearch()
     setMapId(id)
     setZone(id)
   }
 
   function openPlace(id) {
+    resetMovieSearch()
     setZone(id)
     setPlaceOpen(true)
   }
@@ -34,7 +40,6 @@ export default function useWorldNavigation({ onStudio, onRoom, onZoneSwitch }) {
 
   // zone buttons in the HUD
   function switchZone(id) {
-    onZoneSwitch()
     setPlaceOpen(false)
     if (id === 'clubs') {
       goToMap('clubs')

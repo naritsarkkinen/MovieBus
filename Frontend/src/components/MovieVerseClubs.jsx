@@ -11,7 +11,7 @@ import ClubDetails from './MovieVerseClubDetails'
 import MovieVerseCardStack from './MovieVerseCardStack'
 import '../styles/create-club.css'
 
-export default function MovieVerseClubs({ mode, clubId, movie, movies, token, onClose, onClub, onMovie, onSignIn, onError, onClubExit }) {
+export default function MovieVerseClubs({ mode, clubId, movie, movies, token, friends, onClose, onClub, onMovie, onSignIn, onError, onClubExit }) {
   const title = { browse: 'Communities', feed: 'Community', share: 'Share to Club', club: 'Club' }[mode]
   const [busy, setBusy] = useState(false)
   const inFlight = useRef(false)
@@ -90,7 +90,7 @@ export default function MovieVerseClubs({ mode, clubId, movie, movies, token, on
         {data && <ClubView
           mode={mode} data={data} busy={busy} token={token}
           act={act} reload={reload} onClub={onClub} onError={onError} message={message}
-          clubId={clubId} movieFor={movieFor} openMovie={openMovie} onClubExit={onClubExit}
+          clubId={clubId} movieFor={movieFor} openMovie={openMovie} onClubExit={onClubExit} friends={friends}
         />}
       </section>
     </div>

@@ -9,7 +9,6 @@ import useEscapeKey from '../hooks/useEscapeKey'
 import useMovieCatalogue from '../hooks/useMovieCatalogue'
 import useMovieFilters from '../hooks/useMovieFilters'
 import useMovieFeedback from '../hooks/useMovieFeedback'
-import useWatchlist from '../hooks/useWatchlist'
 import MovieVerseCreateClub from '../components/MovieVerseCreateClub'
 import MovieVerseClubs from '../components/MovieVerseClubs'
 import { createClub } from '../api/clubs'
@@ -69,13 +68,24 @@ function MovieVerseSession({ profile, toast, notify }) {
     Boolean(clubMovieId),
     profile.session,
     profile.expire,
+    openClubId,
   )
   const [search, setSearch] = useState('')
   const catalogue = useMovieCatalogue({ selectedId, search, notify })
   const filters = useMovieFilters(
     search ? catalogue.searchResults : catalogue.movies,
   )
-  const watchlist = useWatchlist(notify)
+
+  function handleSearch(value) {
+    catalogue.clearActor()
+    setSearch(value)
+  }
+
+  function pickActor(actor) {
+    catalogue.selectActor(actor)
+    setSearch(actor.name)
+  }
+  const watchlist = useFavorites(profile.session, notify, profile.expire, 'watchlist')
   const favorites = useFavorites(profile.session, notify, profile.expire)
   const membership = useCommunityMembership(notify, friends.accepted.size)
   const api = useMovieVerseApi({
@@ -91,7 +101,10 @@ function MovieVerseSession({ profile, toast, notify }) {
   const world = useWorldNavigation({
     onStudio: profile.open,
     onRoom: friends.openPanel,
-    onZoneSwitch: () => filters.setActiveGenre('All'),
+    onZoneSwitch: () => {
+      setSearch('')
+      filters.setActiveGenre('All')
+    },
   })
 
   const { movies } = catalogue
@@ -114,23 +127,27 @@ function MovieVerseSession({ profile, toast, notify }) {
   const stackMovies = (groups[world.zone] || []).filter((m) =>
     filters.visibleIds.has(m.id),
   )
-  const watchlistMovies = movies.filter((m) => watchlist.isSaved(m.id))
-  const favoriteMovies = favorites.movies.map((m) => ({
-    id: m.tmdb_id,
-    title: m.title || 'Movie unavailable',
-    year: m.release_year || '',
-    genre: m.genres?.join(', ') || '',
-    rating: m.tmdb_rating ?? 0,
-    poster: m.poster_url,
-    color: 'blue',
-    emoji: '🎬',
-    desc: m.description || '',
-    votes: '',
-  }))
+  const watchlistMovies = watchlist.movies.map(savedMovie)
+  const favoriteMovies = favorites.movies.map(savedMovie)
   const selected =
     allMovies.find((m) => m.id === selectedId) ||
     favoriteMovies.find((m) => m.id === selectedId) ||
+    watchlistMovies.find((m) => m.id === selectedId) ||
     (portalMovie?.id === selectedId ? portalMovie : null)
+  function savedMovie(m) {
+    return {
+      id: m.tmdb_id,
+      title: m.title || 'Movie unavailable',
+      year: m.release_year || '',
+      genre: m.genres?.join(', ') || '',
+      rating: m.tmdb_rating ?? 0,
+      poster: m.poster_url,
+      color: 'blue',
+      emoji: '🎬',
+      desc: m.description || '',
+      votes: '',
+    }
+  }
   const clubPortal =
     world.placeOpen &&
     (world.zone === 'communities'
@@ -307,9 +324,14 @@ function MovieVerseSession({ profile, toast, notify }) {
         zone={world.zone}
         onZone={world.switchZone}
         search={search}
-        onSearch={setSearch}
-        searchResults={filters.filtered}
+        onSearch={handleSearch}
+        searchResults={catalogue.searchResults}
+        actorResults={catalogue.actorResults}
+        searchLoading={catalogue.searchLoading}
+        hasMoreSearch={catalogue.hasMoreSearch}
         onPickMovie={(movie) => setSelectedId(movie.id)}
+        onPickActor={pickActor}
+        onLoadMoreSearch={catalogue.loadMoreSearch}
         activeGenre={filters.activeGenre}
         onGenre={filters.setActiveGenre}
         onCatalogue={() => setCatalogueOpen(true)}
@@ -421,6 +443,7 @@ function MovieVerseSession({ profile, toast, notify }) {
           key={`${profile.session?.profile.id ?? 'guest'}-${clubMode}-${openClubId ?? ''}`}
           mode={clubMode}
           clubId={openClubId}
+          friends={friends}
           movie={selected}
           movies={movies}
           token={profile.session?.token}

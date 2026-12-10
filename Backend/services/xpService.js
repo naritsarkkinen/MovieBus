@@ -31,8 +31,11 @@ async function loadScores(userId, includeFriends, client = pool, movieId = null)
        ) THEN 2 ELSE 0 END) AS total_xp
        FROM movie_points a GROUP BY a.user_id
      )
-     SELECT p.id AS user_id, p.display_name, COALESCE(s.total_xp, 0) AS total_xp
-     FROM players p LEFT JOIN scores s ON s.user_id = p.id
+     SELECT p.id AS user_id, p.display_name,
+            COALESCE(u.xp_override, COALESCE(s.total_xp, 0)) AS total_xp
+     FROM players p
+     JOIN users u ON u.id = p.id
+     LEFT JOIN scores s ON s.user_id = p.id
      ORDER BY total_xp DESC, p.id`,
     [userId, includeFriends, movieId]
   );

@@ -11,7 +11,6 @@ import friendRoutes from './routes/friendRoutes.js';
 import movieRoutes from './routes/movieRoutes.js';
 import communityRoutes from './routes/communityRoutes.js';
 import clubRoutes from './routes/clubRoutes.js';
-import adminRoutes from './routes/adminRoutes.js';
 import createFavoriteRoutes from './routes/favoriteRoutes.js';
 import { notFound, errorHandler } from './middleware/errorMiddleware.js';
 import { requireAuth } from './middleware/authMiddleware.js';
@@ -58,8 +57,8 @@ app.use('/api/movies', movieRoutes);
 app.use('/api/communities', communityRoutes);
 app.use('/api/friends', friendRoutes);
 app.use('/api/favorites', createFavoriteRoutes(pool, requireAuth));
+app.use('/api/watchlist', createFavoriteRoutes(pool, requireAuth, 'watchlist'));
 app.use('/api/clubs', clubRoutes);
-app.use('/api/admin', adminRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

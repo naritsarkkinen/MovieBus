@@ -4,6 +4,7 @@ import MovieVerseFriendModal from '../components/MovieVerseFriendModal'
 import MovieVerseMovieModal from '../components/MovieVerseMovieModal'
 import MovieVerseProfileModal from '../components/MovieVerseProfileModal'
 import { API_FAILED_TEXT } from '../data/MovieVersePlaces'
+import useAdminAccess from '../hooks/useAdminAccess'
 
 // the big popups on top of the world:
 // catalogue, one friend, one movie, and Avatar Studio
@@ -30,6 +31,9 @@ function CataloguePopup({ catalogue, filteredMovies, selected, friends, profile,
       active={onTop}
       onOpen={onSelectMovie}
       onClose={onCloseCatalogue}
+      hasMore={catalogue.hasMoreSearch}
+      loadingMore={catalogue.searchLoading}
+      onLoadMore={catalogue.loadMoreSearch}
     />
   )
 }
@@ -57,12 +61,12 @@ function MoviePopup({ selected, feedback, watchlist, favorites, reviewsFor, prof
       onRemoveRating={() => feedback.rate(selected, null)}
       onRemoveReview={id => feedback.removeReview(selected, id)}
       inWatchlist={watchlist.isSaved(selected.id)}
-      inFavorites={favorites.isFavorite(selected.id)}
+      inFavorites={favorites.isSaved(selected.id)}
       onToggleFavorite={() => favorites.toggle(selected.id)}
       review={feedback.draftFor(selected.id)}
       onReviewChange={(value) => feedback.setDraft(selected.id, value)}
       onRate={n => feedback.rate(selected, n)}
-      onToggleWatchlist={() => watchlist.toggleWatchlist(selected.id)}
+      onToggleWatchlist={() => watchlist.toggle(selected.id)}
       onSaveReview={() => feedback.saveReview(selected)}
       ratingPending={feedback.ratingPending}
       reviewPending={feedback.reviewPending}
@@ -74,10 +78,12 @@ function MoviePopup({ selected, feedback, watchlist, favorites, reviewsFor, prof
 }
 
 export function ProfilePopup({ profile, onOpenAdmin }) {
+  const isAdmin = useAdminAccess(profile.session?.token)
+
   return (
     <MovieVerseProfileModal
       {...profile.draft}
-      onOpenAdmin={onOpenAdmin}
+      onOpenAdmin={isAdmin ? onOpenAdmin : undefined}
       signedIn={Boolean(profile.session)}
       onAuthenticate={profile.signIn}
       onName={(value) => profile.change('name', value)}

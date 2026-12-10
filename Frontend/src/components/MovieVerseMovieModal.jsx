@@ -128,9 +128,9 @@ export default function MovieVerseMovieModal({
                 <div>
                   <b>{r.author}</b>
                   {currentUserId && String(r.userId) === String(currentUserId) && (
-                    <button type="button" className="feedback-delete" disabled={reviewPending}
+                    <button type="button" className="feedback-delete review-delete" disabled={reviewPending}
                       aria-label="Delete my review" title="Delete my review" onClick={() => onRemoveReview(r.id)}>
-                      <Trash2 size={15} aria-hidden="true" />
+                      <X size={15} aria-hidden="true" />
                     </button>
                   )}
                 </div>

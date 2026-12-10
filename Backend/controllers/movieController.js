@@ -48,13 +48,23 @@ async function getMovies(req, res, next) {
   try {
     const search = String(req.query.search || '').trim();
     const genre = String(req.query.genre || '').trim().toLowerCase();
+    const actorId = Number.parseInt(req.query.actor, 10) || null;
     const pageNumber = Math.max(
       1,
       Number.parseInt(req.query.page, 10) || 1
     );
 
     const [page, catalogue] = await Promise.all([
-      search
+      actorId
+        ? tmdb.getPersonMovieCredits(actorId).then(credits => ({
+            results: [...new Map((credits.cast || [])
+              .filter(movie => movie.media_type === 'movie' && movie.id && movie.title)
+              .map(movie => [movie.id, movie]))
+              .values()]
+              .sort((a, b) => (b.popularity || 0) - (a.popularity || 0))
+              .slice((pageNumber - 1) * 20, pageNumber * 20)
+          }))
+        : search
         ? tmdb.searchMovies(search, pageNumber)
         : tmdb.getTrendingMovies(pageNumber),
       tmdb.getMovieGenres()
@@ -77,6 +87,20 @@ async function getMovies(req, res, next) {
   }
 }
 
+async function searchActors(req, res, next) {
+  try {
+    const search = String(req.query.search || '').trim();
+    if (!search) return res.json([]);
+    const result = await tmdb.searchPeople(search);
+    res.json((result.results || [])
+      .filter(person => person.id && person.name)
+      .slice(0, 10)
+      .map(person => ({ id: person.id, name: person.name, known_for_department: person.known_for_department })));
+  } catch (error) {
+    next(error);
+  }
+}
+
 
 async function getMovieById(req, res, next) {
   try {
@@ -92,4 +116,4 @@ async function getMovieById(req, res, next) {
   }
 }
 
-export { getMovies, getMovieById };
+export { getMovies, getMovieById, searchActors };

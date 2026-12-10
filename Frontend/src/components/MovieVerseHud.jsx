@@ -9,7 +9,12 @@ export default function MovieVerseHud({
   search,
   onSearch,
   searchResults,
+  actorResults,
+  searchLoading,
+  hasMoreSearch,
   onPickMovie,
+  onPickActor,
+  onLoadMoreSearch,
   activeGenre,
   onGenre,
   onCatalogue,
@@ -50,7 +55,12 @@ export default function MovieVerseHud({
           search={search}
           onSearch={onSearch}
           results={searchResults}
+          actorResults={actorResults}
+          searchLoading={searchLoading}
+          hasMore={hasMoreSearch}
           onPick={onPickMovie}
+          onPickActor={onPickActor}
+          onLoadMore={onLoadMoreSearch}
           onSeeAll={onCatalogue}
         />
         <MovieVerseGenreFilter activeGenre={activeGenre} onSelect={onGenre} />

@@ -4,8 +4,9 @@ import express from 'express';
 const TMDB_API = "https://api.themoviedb.org/3";
 const TMDB_IMAGE = "https://image.tmdb.org/t/p/w500";
 
-function createFavoriteRoutes(pool, requireAuth) {
+function createFavoriteRoutes(pool, requireAuth, collection = 'favorites') {
   const router = express.Router();
+  const table = collection === 'watchlist' ? 'public.watchlist' : 'public.favorites';
 
   router.use(requireAuth);
 
@@ -57,7 +58,7 @@ function createFavoriteRoutes(pool, requireAuth) {
     try {
       const { rows } = await pool.query(
         `SELECT tmdb_id, created_at
-         FROM public.favorites
+         FROM ${table}
          WHERE user_id = $1
          ORDER BY created_at DESC, tmdb_id DESC`,
         [req.user.id]
@@ -116,7 +117,7 @@ function createFavoriteRoutes(pool, requireAuth) {
 
     try {
       const { rows } = await pool.query(
-        `INSERT INTO public.favorites (user_id, tmdb_id)
+        `INSERT INTO ${table} (user_id, tmdb_id)
          VALUES ($1, $2)
          ON CONFLICT (user_id, tmdb_id) DO NOTHING
          RETURNING tmdb_id, created_at`,
@@ -126,7 +127,7 @@ function createFavoriteRoutes(pool, requireAuth) {
       res.status(rows.length ? 201 : 200).json(
         rows[0] ?? {
           tmdb_id: tmdbId,
-          already_favorite: true,
+          [collection === 'watchlist' ? 'already_saved' : 'already_favorite']: true,
         }
       );
     } catch (error) {
@@ -145,7 +146,7 @@ function createFavoriteRoutes(pool, requireAuth) {
 
     try {
       await pool.query(
-        `DELETE FROM public.favorites
+        `DELETE FROM ${table}
          WHERE user_id = $1 AND tmdb_id = $2`,
         [req.user.id, tmdbId]
       );

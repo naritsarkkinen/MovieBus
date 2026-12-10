@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { fetchMovie, loadMovies } from '../api/movies'
+import { fetchMovie, loadMovies, searchActors } from '../api/movies'
 import { fetchCommunities } from '../api/communities'
 
 function replaceMovie(list, latest) {
@@ -11,6 +11,11 @@ function replaceMovie(list, latest) {
 export default function useMovieCatalogue({ selectedId, search, notify }) {
   const [movies, setMovies] = useState([])
   const [searchResults, setSearchResults] = useState([])
+  const [actorResults, setActorResults] = useState([])
+  const [actorId, setActorId] = useState(null)
+  const [searchPage, setSearchPage] = useState(1)
+  const [searchLoading, setSearchLoading] = useState(false)
+  const [hasMoreSearch, setHasMoreSearch] = useState(false)
   const [dataSource, setDataSource] = useState('loading') // loading | live | error
   const [loadError, setLoadError] = useState('')
   const [communities, setCommunities] = useState([])
@@ -41,23 +46,60 @@ export default function useMovieCatalogue({ selectedId, search, notify }) {
     const query = search.trim()
     if (!query) {
       setSearchResults([])
+      setActorResults([])
+      setSearchPage(1)
+      setHasMoreSearch(false)
       return undefined
     }
 
     let ignore = false
+    setSearchLoading(true)
     const timer = setTimeout(() => {
-      loadMovies({ search: query }).then((result) => {
+      const movieRequest = loadMovies(actorId ? { actor: actorId } : { search: query })
+      const actorRequest = actorId ? Promise.resolve([]) : searchActors(query)
+      Promise.all([movieRequest, actorRequest]).then(([result, actors]) => {
         if (ignore) return
         setSearchResults(result.movies)
+        setActorResults(actors)
+        setSearchPage(1)
+        setHasMoreSearch(result.movies.length === 20)
         if (result.error) notify('Could not search movies: ' + result.error)
+      }).catch((error) => {
+        if (!ignore) notify('Could not search actors: ' + error.message)
+      }).finally(() => {
+        if (!ignore) setSearchLoading(false)
       })
     }, 300)
 
     return () => {
       ignore = true
       clearTimeout(timer)
+      setSearchLoading(false)
     }
-  }, [search, notify])
+  }, [search, actorId, notify])
+
+  function selectActor(actor) {
+    setActorId(actor.id)
+    setActorResults([])
+  }
+
+  function clearActor() {
+    setActorId(null)
+  }
+
+  async function loadMoreSearch() {
+    if (searchLoading || !hasMoreSearch || !search.trim()) return
+    const nextPage = searchPage + 1
+    setSearchLoading(true)
+    const result = await loadMovies(actorId
+      ? { actor: actorId, page: nextPage }
+      : { search: search.trim(), page: nextPage })
+    setSearchLoading(false)
+    setSearchPage(nextPage)
+    setSearchResults(current => [...current, ...result.movies])
+    setHasMoreSearch(result.movies.length === 20)
+    if (result.error) notify('Could not load more movies: ' + result.error)
+  }
 
   useEffect(() => {
     if (!live || selectedId === null) return
@@ -81,5 +123,9 @@ export default function useMovieCatalogue({ selectedId, search, notify }) {
       )
   }
 
-  return { movies, searchResults, communities, dataSource, loadError, live, refreshMovie }
+  return {
+    movies, searchResults, actorResults, searchLoading, hasMoreSearch,
+    selectActor, clearActor, loadMoreSearch,
+    communities, dataSource, loadError, live, refreshMovie,
+  }
 }
