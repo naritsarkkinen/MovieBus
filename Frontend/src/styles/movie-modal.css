@@ -147,8 +147,7 @@
   border-radius: 7px;
   padding: 9px;
   color: white;
-  font-size: 10px;
-  outline: none;
+  font-size: 16px;
 }
 
 /* community reviews */
@@ -198,8 +197,11 @@
   background: transparent;
   color: #bdb1d1;
 }
-.rate-block .feedback-delete { margin-left: 6px; }
-.feedback-delete:hover, .feedback-delete:focus-visible {
+.rate-block .feedback-delete {
+  margin-left: 6px;
+}
+.feedback-delete:hover,
+.feedback-delete:focus-visible {
   color: #ffd1d8;
   background: #e783971c;
 }

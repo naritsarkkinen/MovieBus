@@ -60,7 +60,7 @@ export const maps = {
     spawn: { x: 900, y: 660 },
     sign: {
       x: 900,
-      y: 660,
+      y: 500,
       eyebrow: 'CLUBS & YOU',
       title: 'Your dimension.',
       sub: 'Only your own stuff lives here',
