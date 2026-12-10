@@ -39,6 +39,9 @@ export default function MovieVerseCatalogue({
   active,
   onOpen,
   onClose,
+  hasMore = false,
+  loadingMore = false,
+  onLoadMore,
 }) {
   const rows = [{ genre: 'All movies', movies }, ...genreRows(movies)]
   const [rowIndex, setRowIndex] = useState(0)
@@ -176,6 +179,12 @@ export default function MovieVerseCatalogue({
             )
           })}
         </div>
+      )}
+      {hasMore && onLoadMore && (
+        <button type="button" className="catalogue-load-more primary-button"
+          disabled={loadingMore} onClick={onLoadMore}>
+          {loadingMore ? 'Loading more movies...' : 'Load more movie results'}
+        </button>
       )}
     </div>
   )

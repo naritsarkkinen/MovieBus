@@ -22,6 +22,15 @@ const searchMovies = (query, page = 1) => request('/search/movie', {
   include_adult: false,
   language: 'en-US'
 });
+const searchPeople = (query, page = 1) => request('/search/person', {
+  query,
+  page,
+  include_adult: false,
+  language: 'en-US'
+});
+const getPersonMovieCredits = id => request('/person/' + encodeURIComponent(id) + '/combined_credits', {
+  language: 'en-US'
+});
 const getTrendingMovies = (page = 1) => request('/trending/movie/week', {
   page,
   language: 'en-US'
@@ -29,4 +38,4 @@ const getTrendingMovies = (page = 1) => request('/trending/movie/week', {
 const getMovieDetails = id => request('/movie/' + encodeURIComponent(id));
 const getMovieGenres = () => request('/genre/movie/list');
 
-export { searchMovies, getTrendingMovies, getMovieDetails, getMovieGenres };
+export { searchMovies, searchPeople, getPersonMovieCredits, getTrendingMovies, getMovieDetails, getMovieGenres };

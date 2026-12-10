@@ -75,6 +75,16 @@ function MovieVerseSession({ profile, toast, notify }) {
   const filters = useMovieFilters(
     search ? catalogue.searchResults : catalogue.movies,
   )
+
+  function handleSearch(value) {
+    catalogue.clearActor()
+    setSearch(value)
+  }
+
+  function pickActor(actor) {
+    catalogue.selectActor(actor)
+    setSearch(actor.name)
+  }
   const watchlist = useWatchlist(notify)
   const favorites = useFavorites(profile.session, notify, profile.expire)
   const membership = useCommunityMembership(notify, friends.accepted.size)
@@ -91,7 +101,10 @@ function MovieVerseSession({ profile, toast, notify }) {
   const world = useWorldNavigation({
     onStudio: profile.open,
     onRoom: friends.openPanel,
-    onZoneSwitch: () => filters.setActiveGenre('All'),
+    onZoneSwitch: () => {
+      setSearch('')
+      filters.setActiveGenre('All')
+    },
   })
 
   const { movies } = catalogue
@@ -307,9 +320,14 @@ function MovieVerseSession({ profile, toast, notify }) {
         zone={world.zone}
         onZone={world.switchZone}
         search={search}
-        onSearch={setSearch}
-        searchResults={filters.filtered}
+        onSearch={handleSearch}
+        searchResults={catalogue.searchResults}
+        actorResults={catalogue.actorResults}
+        searchLoading={catalogue.searchLoading}
+        hasMoreSearch={catalogue.hasMoreSearch}
         onPickMovie={(movie) => setSelectedId(movie.id)}
+        onPickActor={pickActor}
+        onLoadMoreSearch={catalogue.loadMoreSearch}
         activeGenre={filters.activeGenre}
         onGenre={filters.setActiveGenre}
         onCatalogue={() => setCatalogueOpen(true)}

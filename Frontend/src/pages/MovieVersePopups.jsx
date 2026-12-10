@@ -30,6 +30,9 @@ function CataloguePopup({ catalogue, filteredMovies, selected, friends, profile,
       active={onTop}
       onOpen={onSelectMovie}
       onClose={onCloseCatalogue}
+      hasMore={catalogue.hasMoreSearch}
+      loadingMore={catalogue.searchLoading}
+      onLoadMore={catalogue.loadMoreSearch}
     />
   )
 }

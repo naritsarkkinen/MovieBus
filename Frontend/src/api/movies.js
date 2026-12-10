@@ -53,11 +53,12 @@ export function formatRating(rating) {
 }
 
 export async function loadMovies(options = {}) {
-  const { search = '', page = 1, baseUrl = API_URL } =
+  const { search = '', actor = '', page = 1, baseUrl = API_URL } =
     typeof options === 'string' ? { baseUrl: options } : options
   try {
     const params = new URLSearchParams()
     if (search.trim()) params.set('search', search.trim())
+    if (actor) params.set('actor', String(actor))
     if (page > 1) params.set('page', String(page))
     const query = params.toString()
     const rows = await apiRequest('/movies' + (query ? '?' + query : ''), { baseUrl })
@@ -67,6 +68,12 @@ export async function loadMovies(options = {}) {
     console.warn('Could not load movies:', error.message)
     return { movies: [], source: 'error', error: error.message }
   }
+}
+
+export async function searchActors(query, options) {
+  const people = await apiRequest(`/movies/actors/search?search=${encodeURIComponent(query)}`, options)
+  if (!Array.isArray(people)) throw new Error('Invalid actor search')
+  return people
 }
 
 export async function fetchMovie(movieId, options) {
