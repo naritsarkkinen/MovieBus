@@ -10,11 +10,11 @@ import { clampIndex } from '../../src/utils/clampIndex.js'
 const movie = (id, rating) => ({ id, rating })
 
 describe('splitMovies', () => {
-  it('puts every movie in exactly one place, best rated in community', () => {
+  it('puts the best rated in community and every movie in trending', () => {
     const movies = [movie(1, 5), movie(2, 9), movie(3, 7), movie(4, null)]
     const groups = splitMovies(movies)
     expect(groups.community.map((m) => m.id)).toEqual([2, 3])
-    expect(groups.trending.map((m) => m.id)).toEqual([1, 4])
+    expect(groups.trending.map((m) => m.id)).toEqual([1, 2, 3, 4])
     expect(groups.discover).toEqual([])
   })
 
