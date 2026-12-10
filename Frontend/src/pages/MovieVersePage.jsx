@@ -9,7 +9,6 @@ import useEscapeKey from '../hooks/useEscapeKey'
 import useMovieCatalogue from '../hooks/useMovieCatalogue'
 import useMovieFilters from '../hooks/useMovieFilters'
 import useMovieFeedback from '../hooks/useMovieFeedback'
-import useWatchlist from '../hooks/useWatchlist'
 import MovieVerseCreateClub from '../components/MovieVerseCreateClub'
 import MovieVerseClubs from '../components/MovieVerseClubs'
 import { createClub } from '../api/clubs'
@@ -86,7 +85,7 @@ function MovieVerseSession({ profile, toast, notify }) {
     catalogue.selectActor(actor)
     setSearch(actor.name)
   }
-  const watchlist = useWatchlist(notify)
+  const watchlist = useFavorites(profile.session, notify, profile.expire, 'watchlist')
   const favorites = useFavorites(profile.session, notify, profile.expire)
   const membership = useCommunityMembership(notify, friends.accepted.size)
   const api = useMovieVerseApi({
@@ -128,23 +127,27 @@ function MovieVerseSession({ profile, toast, notify }) {
   const stackMovies = (groups[world.zone] || []).filter((m) =>
     filters.visibleIds.has(m.id),
   )
-  const watchlistMovies = movies.filter((m) => watchlist.isSaved(m.id))
-  const favoriteMovies = favorites.movies.map((m) => ({
-    id: m.tmdb_id,
-    title: m.title || 'Movie unavailable',
-    year: m.release_year || '',
-    genre: m.genres?.join(', ') || '',
-    rating: m.tmdb_rating ?? 0,
-    poster: m.poster_url,
-    color: 'blue',
-    emoji: '🎬',
-    desc: m.description || '',
-    votes: '',
-  }))
+  const watchlistMovies = watchlist.movies.map(savedMovie)
+  const favoriteMovies = favorites.movies.map(savedMovie)
   const selected =
     allMovies.find((m) => m.id === selectedId) ||
     favoriteMovies.find((m) => m.id === selectedId) ||
+    watchlistMovies.find((m) => m.id === selectedId) ||
     (portalMovie?.id === selectedId ? portalMovie : null)
+  function savedMovie(m) {
+    return {
+      id: m.tmdb_id,
+      title: m.title || 'Movie unavailable',
+      year: m.release_year || '',
+      genre: m.genres?.join(', ') || '',
+      rating: m.tmdb_rating ?? 0,
+      poster: m.poster_url,
+      color: 'blue',
+      emoji: '🎬',
+      desc: m.description || '',
+      votes: '',
+    }
+  }
   const clubPortal =
     world.placeOpen &&
     (world.zone === 'communities'

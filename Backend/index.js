@@ -57,6 +57,7 @@ app.use('/api/movies', movieRoutes);
 app.use('/api/communities', communityRoutes);
 app.use('/api/friends', friendRoutes);
 app.use('/api/favorites', createFavoriteRoutes(pool, requireAuth));
+app.use('/api/watchlist', createFavoriteRoutes(pool, requireAuth, 'watchlist'));
 app.use('/api/clubs', clubRoutes);
 
 app.use(notFound);

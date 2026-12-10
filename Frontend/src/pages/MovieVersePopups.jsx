@@ -61,12 +61,12 @@ function MoviePopup({ selected, feedback, watchlist, favorites, reviewsFor, prof
       onRemoveRating={() => feedback.rate(selected, null)}
       onRemoveReview={id => feedback.removeReview(selected, id)}
       inWatchlist={watchlist.isSaved(selected.id)}
-      inFavorites={favorites.isFavorite(selected.id)}
+      inFavorites={favorites.isSaved(selected.id)}
       onToggleFavorite={() => favorites.toggle(selected.id)}
       review={feedback.draftFor(selected.id)}
       onReviewChange={(value) => feedback.setDraft(selected.id, value)}
       onRate={n => feedback.rate(selected, n)}
-      onToggleWatchlist={() => watchlist.toggleWatchlist(selected.id)}
+      onToggleWatchlist={() => watchlist.toggle(selected.id)}
       onSaveReview={() => feedback.saveReview(selected)}
       ratingPending={feedback.ratingPending}
       reviewPending={feedback.reviewPending}
