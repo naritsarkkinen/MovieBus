@@ -35,8 +35,8 @@ export default function MovieVerseCardStack({
     function handleKey(e) {
       if (e.target.matches?.('input, textarea')) return // typing in search
       const key = e.key.toLowerCase()
-      // Enter on a card = that card's own click, not this
-      const onCard = key === 'enter' && e.target.closest?.('.card-stack button')
+      // Enter on any button = that button's own click, not this
+      const onCard = key === 'enter' && e.target.closest?.('button')
       if (key in STEP_KEYS) {
         go(STEP_KEYS[key])
       } else if (key === 'backspace' && onDismissCard && cards[current]) {
@@ -91,7 +91,12 @@ export default function MovieVerseCardStack({
           {cards.length === 0 ? 0 : current + 1} / {cards.length}
         </span>
         {headerAction}
-        <button className="modal-close" onClick={onClose} disabled={!onClose} aria-label="Close">
+        <button
+          className="modal-close"
+          onClick={onClose}
+          disabled={!onClose}
+          aria-label="Close"
+        >
           <X size={18} />
         </button>
       </div>
@@ -118,16 +123,23 @@ export default function MovieVerseCardStack({
               </div>
               <b>{card.title}</b>
               {card.sub && <small>{card.sub}</small>}
-              {card.description && <span className="stack-card-description">{card.description}</span>}
+              {card.description && (
+                <span className="stack-card-description">
+                  {card.description}
+                </span>
+              )}
             </button>
           )
         })}
       </div>
 
       {cards[current] && renderActions?.(cards[current])}
-      {hint !== '' && <p className="card-stack-hint">
-        {hint ?? '← → · scroll · swipe to browse · E / F / Enter or click to open'}
-      </p>}
+      {hint !== '' && (
+        <p className="card-stack-hint">
+          {hint ??
+            '← → · scroll · swipe to browse · E / F / Enter or click to open'}
+        </p>
+      )}
     </div>
   )
 }
