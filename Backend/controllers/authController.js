@@ -83,7 +83,10 @@ async function login(req, res, next) {
 }
 
 function getMe(req, res) {
-  res.json({ user: req.user });
+  const { user } = req;
+  const configuredEmail = String(process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+  const isAdmin = user.role === 'admin' || Boolean(configuredEmail && user.email?.toLowerCase() === configuredEmail);
+  res.json({ user: { ...user, is_admin: isAdmin } });
 }
 
 export { signup, login, getMe };

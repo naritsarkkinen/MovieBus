@@ -11,9 +11,11 @@ function groupInvitations(invitations) {
   return groups
 }
 
-export default function useFriends(notify, initiallyOpen = false, session, onExpired) {
+export default function useFriends(notify, initiallyOpen = false, session, onExpired, openClubId) {
   const [list, setList] = useState([])
   const [friendRequests, setFriendRequests] = useState([])
+  const [outgoingIds, setOutgoingIds] = useState([])
+  const [loadedToken, setLoadedToken] = useState(null)
   const [panelOpen, setPanelOpen] = useState(initiallyOpen)
   const [openFriend, setOpenFriend] = useState(null)
   const [searchResults, setSearchResults] = useState([])
@@ -25,6 +27,8 @@ export default function useFriends(notify, initiallyOpen = false, session, onExp
   if (!session?.token) {
     setList([])
     setFriendRequests([])
+    setOutgoingIds([])
+    setLoadedToken(null)
     return
   }
 
@@ -43,6 +47,8 @@ export default function useFriends(notify, initiallyOpen = false, session, onExp
       status: 'Friend',
     })))
     setFriendRequests(requests.incoming)
+    setOutgoingIds((requests.outgoing ?? []).map(request => request.receiver_id))
+    setLoadedToken(session.token)
   }).catch(error => {
     if (active) {
       if (error.status === 401) onExpired()
@@ -51,7 +57,7 @@ export default function useFriends(notify, initiallyOpen = false, session, onExp
   })
 
   return () => { active = false }
-}, [session?.token, panelOpen])
+}, [session?.token, panelOpen, openClubId])
 
 
 async function respondRequest(id, status) {
@@ -95,6 +101,7 @@ async function addFriend(id) {
 
   try {
     await sendFriendRequest(id, session.token)
+    setOutgoingIds(ids => [...ids, id])
     setSearchResults([])
  
     return ''
@@ -141,6 +148,12 @@ async function removeFriend(friend) {
 
   return {
     list,
+    canAddFriend: (id) => Boolean(session?.token) && loadedToken === session.token
+      && id !== session.profile.id
+      && !list.some(friend => friend.id === id)
+      && !friendRequests.some(request => request.sender_id === id)
+      && !outgoingIds.includes(id),
+    outgoingIds,
     addFriend,
     removeFriend,
     friendRequests,

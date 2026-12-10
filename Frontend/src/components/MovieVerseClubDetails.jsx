@@ -9,7 +9,7 @@ import { useClubData } from '../hooks/useClubData'
 import MovieVerseClubMovies from './MovieVerseClubMovies'
 import MoviePosterImage from './MoviePosterImage'
 
-export default function MovieVerseClubDetails({ data: club, busy, token, act, reload, onError, movieFor, openMovie, onClubExit, message }) {
+export default function MovieVerseClubDetails({ data: club, busy, token, friends, act, reload, onError, movieFor, openMovie, onClubExit, message }) {
   const [browsing, setBrowsing] = useState(false)
   const owner = club.role === 'owner'
   const full = club.member_count >= club.max_members
@@ -28,7 +28,7 @@ export default function MovieVerseClubDetails({ data: club, busy, token, act, re
       )}
       {club.members && (
         <>
-          <ClubMembers club={club} busy={busy} token={token} act={act} reload={reload} onError={onError} />
+          <ClubMembers club={club} busy={busy} token={token} friends={friends} act={act} reload={reload} onError={onError} />
           <SharedMovies movies={club.movies} movieFor={movieFor} onBrowse={() => setBrowsing(true)} />
           <ClubMessages clubId={club.club_id} token={token} onError={onError} />
           <footer className="club-footer">
@@ -180,8 +180,15 @@ function ClubSettings({ club, token, busy, act, reload, onDeleted }) {
   )
 }
 
-function ClubMembers({ club, busy, token, act, reload, onError }) {
+function ClubMembers({ club, busy, token, friends, act, reload, onError }) {
   const owner = club.role === 'owner'
+
+  function addFriend(member) {
+    act(async () => {
+      const error = await friends.addFriend(member.id)
+      if (error) throw new Error(error)
+    }, 'Friend request sent to ' + member.display_name)
+  }
 
   function remove(member) {
     if (!window.confirm('Remove ' + member.display_name + ' from ' + club.name + '?')) return
@@ -202,11 +209,19 @@ function ClubMembers({ club, busy, token, act, reload, onError }) {
         {club.members.map((member) => (
           <li key={member.id} className="club-person">
             <Person user={member} />
-            {member.role === 'owner' && <small>Owner</small>}
-            {owner && member.role !== 'owner' && (
-              <button type="button" disabled={busy} aria-label={'Remove ' + member.display_name}
-                onClick={() => remove(member)}><UserMinus size={16} aria-hidden="true" /></button>
-            )}
+            <div className="club-member-actions">
+              {member.role === 'owner' && <small>Owner</small>}
+              {owner && member.role !== 'owner' && (
+                <button type="button" disabled={busy} aria-label={'Remove ' + member.display_name}
+                  onClick={() => remove(member)}><UserMinus size={16} aria-hidden="true" /></button>
+              )}
+              {friends?.canAddFriend(member.id) && (
+                <button type="button" className="club-add-friend" disabled={busy}
+                  aria-label={'Add friend: ' + member.display_name}
+                  onClick={() => addFriend(member)}>Add friend</button>
+              )}
+              {friends?.outgoingIds.includes(member.id) && <small>Request sent</small>}
+            </div>
           </li>
         ))}
       </ul>

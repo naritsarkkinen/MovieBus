@@ -69,6 +69,7 @@ function MovieVerseSession({ profile, toast, notify }) {
     Boolean(clubMovieId),
     profile.session,
     profile.expire,
+    openClubId,
   )
   const [search, setSearch] = useState('')
   const catalogue = useMovieCatalogue({ selectedId, search, notify })
@@ -439,6 +440,7 @@ function MovieVerseSession({ profile, toast, notify }) {
           key={`${profile.session?.profile.id ?? 'guest'}-${clubMode}-${openClubId ?? ''}`}
           mode={clubMode}
           clubId={openClubId}
+          friends={friends}
           movie={selected}
           movies={movies}
           token={profile.session?.token}

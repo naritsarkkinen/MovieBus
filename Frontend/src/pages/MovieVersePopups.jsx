@@ -4,6 +4,7 @@ import MovieVerseFriendModal from '../components/MovieVerseFriendModal'
 import MovieVerseMovieModal from '../components/MovieVerseMovieModal'
 import MovieVerseProfileModal from '../components/MovieVerseProfileModal'
 import { API_FAILED_TEXT } from '../data/MovieVersePlaces'
+import useAdminAccess from '../hooks/useAdminAccess'
 
 // the big popups on top of the world:
 // catalogue, one friend, one movie, and Avatar Studio
@@ -77,10 +78,12 @@ function MoviePopup({ selected, feedback, watchlist, favorites, reviewsFor, prof
 }
 
 export function ProfilePopup({ profile, onOpenAdmin }) {
+  const isAdmin = useAdminAccess(profile.session?.token)
+
   return (
     <MovieVerseProfileModal
       {...profile.draft}
-      onOpenAdmin={onOpenAdmin}
+      onOpenAdmin={isAdmin ? onOpenAdmin : undefined}
       signedIn={Boolean(profile.session)}
       onAuthenticate={profile.signIn}
       onName={(value) => profile.change('name', value)}

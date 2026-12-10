@@ -511,6 +511,21 @@
   color: #c4b5fd;
 }
 
+.club-member-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px 10px;
+  max-width: 65%;
+}
+
+.club-page .club-add-friend {
+  padding: 5px 9px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
 .club-person input {
   accent-color: #a78bfa;
 }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import AdminSidebar from "../components/AdminSidebar";
 import AdminTable from "../components/AdminTable";
+import useAdminAccess from "../hooks/useAdminAccess";
 import "./AdminDashboard.css";
 
 const initialReviews = [
@@ -9,7 +10,8 @@ const initialReviews = [
   { id: 3, name: "Sophia Lee", movie: "Interstellar", detail: "One of my favorite sci-fi movies.", rating: 5 },
 ];
 
-export default function AdminDashboard({ open = true, onClose }) {
+export default function AdminDashboard({ open = true, onClose, token }) {
+  const isAdmin = useAdminAccess(token);
   const [visible, setVisible] = useState(open);
   const [reviews, setReviews] = useState(initialReviews);
   const [search, setSearch] = useState("");
@@ -17,7 +19,7 @@ export default function AdminDashboard({ open = true, onClose }) {
   useEffect(() => setVisible(open), [open]);
 
   useEffect(() => {
-    if (!visible) return;
+    if (!visible || !isAdmin) return;
     const handleKey = (e) => {
       if (e.key === "Escape") {
         e.stopImmediatePropagation();
@@ -29,7 +31,7 @@ export default function AdminDashboard({ open = true, onClose }) {
     };
     window.addEventListener("keydown", handleKey, true);
     return () => window.removeEventListener("keydown", handleKey, true);
-  }, [visible, onClose]);
+  }, [visible, isAdmin, onClose]);
 
   const close = () => {
     setVisible(false);
@@ -42,6 +44,8 @@ export default function AdminDashboard({ open = true, onClose }) {
     ["Movies Reviewed", new Set(reviews.map((r) => r.movie)).size],
     ["Deleted in Demo", initialReviews.length - reviews.length],
   ];
+
+  if (!isAdmin) return null;
 
   if (!visible) {
     return onClose ? null : (
