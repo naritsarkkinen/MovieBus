@@ -2,6 +2,7 @@ import bcrypt from 'bcryptjs';
 import pool from '../config/database.js';
 import generateToken from '../utils/generateToken.js';
 import authFailure from '../utils/authFailure.js';
+import { isAdmin } from '../middleware/adminMiddleware.js';
 
 async function signup(req, res, next) {
   let stage = 'AUTH_PASSWORD_HASH';
@@ -84,9 +85,7 @@ async function login(req, res, next) {
 
 function getMe(req, res) {
   const { user } = req;
-  const configuredEmail = String(process.env.ADMIN_EMAIL || '').trim().toLowerCase();
-  const isAdmin = user.role === 'admin' || Boolean(configuredEmail && user.email?.toLowerCase() === configuredEmail);
-  res.json({ user: { ...user, is_admin: isAdmin } });
+  res.json({ user: { ...user, is_admin: isAdmin(user) } });
 }
 
 export { signup, login, getMe };

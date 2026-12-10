@@ -1,25 +1,26 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { fetchAdminReviews, deleteAdminReview } from "../api/adminReviews";
 import AdminSidebar from "../components/AdminSidebar";
 import AdminTable from "../components/AdminTable";
 import useAdminAccess from "../hooks/useAdminAccess";
 import "./AdminDashboard.css";
 
-const initialReviews = [
-  { id: 1, name: "Emma Wilson", movie: "Dune: Part Two", detail: "Amazing movie! The visuals were incredible.", rating: 5 },
-  { id: 2, name: "Oliver Smith", movie: "The Batman", detail: "Really enjoyed the atmosphere and soundtrack.", rating: 4 },
-  { id: 3, name: "Sophia Lee", movie: "Interstellar", detail: "One of my favorite sci-fi movies.", rating: 5 },
-];
 
 export default function AdminDashboard({ open = true, onClose, token }) {
   const isAdmin = useAdminAccess(token);
   const [visible, setVisible] = useState(open);
-  const [reviews, setReviews] = useState(initialReviews);
+  const [reviews, setReviews] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [revision, setRevision] = useState(0);
   const [search, setSearch] = useState("");
+  const dataVersion = useRef(0);
 
   useEffect(() => setVisible(open), [open]);
 
   useEffect(() => {
     if (!visible || !isAdmin) return;
+
     const handleKey = (e) => {
       if (e.key === "Escape") {
         e.stopImmediatePropagation();
@@ -29,9 +30,57 @@ export default function AdminDashboard({ open = true, onClose, token }) {
         e.stopImmediatePropagation();
       }
     };
+
     window.addEventListener("keydown", handleKey, true);
     return () => window.removeEventListener("keydown", handleKey, true);
   }, [visible, isAdmin, onClose]);
+
+  useEffect(() => {
+    if (!visible || !isAdmin) return;
+    let active = true;
+    setReviews([]);
+    setError("");
+    setLoading(true);
+    let fetching = false;
+    let denied = false;
+    async function refresh() {
+      if (fetching || denied || document.hidden) return;
+      fetching = true;
+      const version = dataVersion.current;
+      try {
+        const rows = await fetchAdminReviews(token);
+        if (active && version === dataVersion.current) {
+          setReviews(rows);
+          setError("");
+        }
+      } catch (problem) {
+        if (active) {
+          denied = problem.status === 401 || problem.status === 403;
+          if (denied) setReviews([]);
+          setError(problem.message);
+        }
+      } finally {
+        fetching = false;
+        if (active) setLoading(false);
+      }
+    }
+    refresh();
+    const timer = window.setInterval(refresh, 15000);
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [visible, isAdmin, token, revision]);
+
+  async function removeReview(review) {
+    await deleteAdminReview(review, token);
+    dataVersion.current += 1;
+    setReviews(current => current.filter(row => row.source !== review.source || row.id !== review.id));
+  }
 
   const close = () => {
     setVisible(false);
@@ -39,10 +88,8 @@ export default function AdminDashboard({ open = true, onClose, token }) {
   };
 
   const stats = [
-    ["Total Reviews", initialReviews.length],
-    ["Visible Reviews", reviews.length],
+    ["Total Reviews", reviews.length],
     ["Movies Reviewed", new Set(reviews.map((r) => r.movie)).size],
-    ["Deleted in Demo", initialReviews.length - reviews.length],
   ];
 
   if (!isAdmin) return null;
@@ -58,9 +105,17 @@ export default function AdminDashboard({ open = true, onClose, token }) {
   }
 
   return (
-    <div className="adm-overlay" onMouseDown={(e) => e.target === e.currentTarget && close()}>
-      <div className="adm-modal" role="dialog" aria-modal="true" aria-label="MovieBus Admin Control Center">
-        <AdminSidebar tab="reviews" setTab={() => setSearch("")} data={{ reviews }} />
+    <div className="adm-overlay"
+      onMouseDown={(e) => e.target === e.currentTarget && close()}>
+      <div className="adm-modal" role="dialog" aria-modal="true"
+        aria-label="MovieBus Admin Control Center">
+
+        <AdminSidebar
+          tab="reviews"
+          setTab={() => setSearch("")}
+          data={{ reviews }}
+        />
+
         <main className="adm-content">
           <header className="adm-header">
             <div>
@@ -68,16 +123,34 @@ export default function AdminDashboard({ open = true, onClose, token }) {
               <h1>Mission Control <span>{"\u2726"}</span></h1>
               <p>Manage MovieBus community reviews.</p>
             </div>
+
             <div className="adm-header-actions">
-              <span className="adm-demo">DEMO MODE</span>
-              <button type="button" className="adm-close" onClick={close} aria-label="Close dashboard">{"\u00D7"}</button>
+              <button type="button" className="adm-close"
+                onClick={close} aria-label="Close dashboard">
+                {"\u00D7"}
+              </button>
             </div>
           </header>
-          <section className="adm-stats">
-            {stats.map(([label, value]) => <div className="adm-stat" key={label}><div><span>{label}</span><b>{"\u2606"}</b></div><strong>{String(value).padStart(2, "0")}</strong><small>Demo statistics</small></div>)}
-          </section>
-          <AdminTable reviews={reviews} setReviews={setReviews} search={search} setSearch={setSearch} />
-          <p className="adm-footer">{"\u2726"} MOVIEBUS ADMIN CONTROL CENTER {"\u00B7"} PROTOTYPE</p>
+
+          {!loading && !error && <section className="adm-stats">
+            {stats.map(([label, value]) => (
+              <div className="adm-stat" key={label}>
+                <div><span>{label}</span><b>{"\u2606"}</b></div>
+                <strong>{String(value).padStart(2, "0")}</strong>
+              </div>
+            ))}
+          </section>}
+
+          <AdminTable
+            reviews={reviews}
+            onDelete={removeReview}
+            loading={loading}
+            error={error}
+            onRetry={() => setRevision(value => value + 1)}
+            search={search}
+            setSearch={setSearch}
+          />
+
         </main>
       </div>
     </div>
